@@ -4,6 +4,7 @@ const passport = require('passport');
 const path = require('path');
 const authRoutes = require('./routes/auth');
 const groupRoutes = require('./routes/groups');
+const ModelService = require('./services/modelService'); // Added for AI support
 
 const app = express();
 
@@ -18,6 +19,10 @@ if (missing.length > 0) {
 // Middleware
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
+
+// [ADDED] Serve static files from the public directory for style.css
+app.use(express.static(path.join(__dirname, 'public')));
+
 app.use(session({
     secret: process.env.SESSION_SECRET,
     resave: false,
@@ -36,6 +41,17 @@ app.set('views', path.join(__dirname, 'views'));
 // Routes
 app.use('/', authRoutes);
 app.use('/groups', groupRoutes);
+
+// [ADDED] Global AI help endpoint for the frontend UI widget
+app.post('/api/ai-help', async (req, res) => {
+    try {
+        const { prompt } = req.body;
+        const aiResponse = await ModelService.generateResponse(prompt || "Give me a study group suggestion.");
+        res.json({ response: aiResponse });
+    } catch (error) {
+        res.status(500).json({ response: "AI service is currently unavailable." });
+    }
+});
 
 // Default redirect
 app.get('/', (req, res) => {
