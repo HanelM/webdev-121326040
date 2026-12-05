@@ -8,11 +8,25 @@
 </head>
 <body>
     <header>
-        <h1 style="margin:0; font-size: 1.25rem;">Study Groups Platform</h1>
-        <nav style="margin:0; border:none; box-shadow:none; padding:0; background:transparent;">
-            <a href="/groups" style="color: var(--primary-color); text-decoration: none; font-weight: 600; margin-right: 1.5rem;">Dashboard</a>
-            <a href="/logout" style="color: var(--text-muted); text-decoration: none; font-weight: 500;">Sign Out</a>
-        </nav>
+        <div style="display: flex; align-items: center; gap: 1rem;">
+            <h1 style="margin:0; font-size: 1.25rem;">Study Groups Platform</h1>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 1.5rem;">
+            <% if (typeof user !== 'undefined' && user) { %>
+                <span style="font-size: 0.875rem; color: var(--text-muted);">
+                    Welcome, <strong><%= user.name %> <%= user.surname || '' %></strong> (<%= user.email %>)
+                </span>
+            <% } %>
+            <nav style="margin:0; border:none; box-shadow:none; padding:0; background:transparent; display: flex; align-items: center; gap: 1rem;">
+                <a href="/groups" style="color: var(--primary-color); text-decoration: none; font-weight: 600;">Dashboard</a>
+                <a href="/groups/new" style="color: var(--primary-color); text-decoration: none; font-weight: 600;">Create Group</a>
+                <a href="/groups/meetings/new" style="color: var(--primary-color); text-decoration: none; font-weight: 600;">Add Meeting</a>
+                <form action="/logout" method="POST" style="margin:0; display:inline;">
+                    <button type="submit" style="background-color: var(--danger-color); color: white; border: none; padding: 0.4rem 0.8rem; border-radius: var(--radius); cursor: pointer; font-weight: 600; font-size: 0.875rem;">Sign Out</button>
+                </form>
+            </nav>
+        </div>
     </header>
     <main>
         <%- body %>
