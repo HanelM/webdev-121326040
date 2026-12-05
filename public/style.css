@@ -1,87 +1,131 @@
 :root {
-    --primary: #1b4332;
-    --accent: #52b788;
-    --bg-light: #f8f9fa;
-    --text-dark: #212529;
-    --danger: #dc3545;
+  --primary-color: #1b4332;
+  --primary-hover: #2d6a4f;
+  --accent-green: #52b788;
+  --bg-light: #f8f9fa;
+  --surface-white: #ffffff;
+  --text-main: #212529;
+  --text-muted: #6c757d;
+  --border-color: #dee2e6;
+  --danger-color: #dc3545;
+  --radius: 8px;
+  --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
 }
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
 body {
-    font-family: system-ui, -apple-system, sans-serif;
-    margin: 0;
-    background-color: var(--bg-light);
-    color: var(--text-dark);
-    line-height: 1.5;
+  background-color: var(--bg-light);
+  color: var(--text-main);
+  line-height: 1.6;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
 }
-.app-header {
-    background-color: var(--primary);
-    color: white;
-    padding: 1rem 2rem;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 1rem;
+
+header, nav {
+  background-color: var(--surface-white);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  padding: 1rem 1.5rem;
+  margin-bottom: 2rem;
+  box-shadow: var(--shadow);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
-.header-right {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    flex-wrap: wrap;
+
+.card {
+  background-color: var(--surface-white);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: var(--shadow);
 }
-.user-info {
-    font-size: 0.9rem;
+
+.error-banner, .error {
+  background-color: #fde8e8;
+  color: var(--danger-color);
+  padding: 1rem;
+  border: 1px solid #f8d7da;
+  border-radius: var(--radius);
+  margin-bottom: 1.5rem;
+  font-size: 0.9rem;
 }
-.nav-btn {
-    background-color: var(--accent);
-    color: white;
-    padding: 0.5rem 1rem;
-    border-radius: 4px;
-    text-decoration: none;
-    font-weight: 500;
-    font-size: 0.9rem;
+
+.empty-state {
+  color: var(--text-muted);
+  font-style: italic;
+  text-align: center;
+  padding: 2rem;
+  background-color: var(--surface-white);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
 }
-.nav-btn:hover {
-    opacity: 0.9;
+
+.btn {
+  background-color: var(--primary-color);
+  color: var(--surface-white);
+  border: none;
+  padding: 0.65rem 1.25rem;
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.95rem;
+  transition: background-color 0.2s;
 }
-.logout-btn {
-    background-color: var(--danger);
-    color: white;
-    border: none;
-    padding: 0.5rem 1rem;
-    border-radius: 4px;
-    cursor: pointer;
-    font-weight: 500;
-    font-size: 0.9rem;
+
+.btn:hover {
+  background-color: var(--primary-hover);
 }
-.logout-btn:hover {
-    opacity: 0.9;
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
-.container {
-    max-width: 900px;
-    margin: 2rem auto;
-    padding: 0 1rem;
-    background: white;
-    border-radius: 8px;
-    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
-    padding: 2rem;
+
+h1, h2, h3 {
+  color: var(--primary-color);
+  margin-bottom: 1rem;
 }
-input, textarea, select {
-    width: 100%;
-    padding: 0.75rem;
-    margin: 0.5rem 0 1rem 0;
-    border: 1px solid #ced4da;
-    border-radius: 4px;
-    box-sizing: border-box;
+
+label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  color: var(--text-main);
+  font-size: 0.875rem;
 }
-button[type="submit"], .btn-primary {
-    background-color: var(--primary);
-    color: white;
-    border: none;
-    padding: 0.75rem 1.5rem;
-    border-radius: 4px;
-    cursor: pointer;
-    font-weight: 600;
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="datetime-local"],
+input[type="number"],
+textarea,
+select {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  margin-bottom: 1rem;
+  font-size: 1rem;
 }
-button[type="submit"]:hover {
-    opacity: 0.9;
+
+input:focus, textarea:focus, select:focus {
+  outline: none;
+  border-color: var(--accent-green);
+  box-shadow: 0 0 0 3px rgba(82, 183, 136, 0.15);
+}
+
+.group-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
