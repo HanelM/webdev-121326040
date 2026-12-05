@@ -3,16 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>My Study Groups</title>
+<title>My Study Groups Dashboard</title>
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<nav>
-<span>Welcome, <strong><%= (typeof user !== 'undefined' && user.name) ? user.name : 'User' %></strong></span>
-<form action="/logout" method="POST" style="margin:0;"><button type="submit" class="btn" style="background-color: var(--text-muted);">Logout</button></form>
+<nav style="display: flex; justify-content: space-between; align-items: center;">
+    <span>Welcome, <strong><%= (typeof user !== 'undefined' && user.name) ? user.name + ' ' + (user.surname || '') : 'User' %></strong> (<%= user.email %>)</span>
+    <form action="/logout" method="POST" style="margin:0;"><button type="submit" class="btn" style="background-color: var(--danger-color, #dc3545);">Logout</button></form>
 </nav>
 
-<h1>Study Groups Dashboard</h1>
+<div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem; margin-bottom: 1.5rem;">
+    <h1 style="margin: 0;">Study Groups Dashboard</h1>
+    <div style="display: flex; gap: 1rem;">
+        <a href="/groups/new" class="btn" style="text-decoration: none;">+ Create New Group</a>
+        <a href="/groups/meetings/new" class="btn" style="text-decoration: none; background-color: var(--accent-green, #52b788);">+ Schedule Meeting</a>
+    </div>
+</div>
 
 <% if (typeof error !== 'undefined' && error) { %>
 <div class="error-banner"><%= error %></div>
@@ -49,22 +55,6 @@
 </section>
 
 <section>
-<h2>Create New Group</h2>
-<form action="/groups" method="POST" class="card" onsubmit="this.querySelector('button').disabled=true; this.querySelector('button').innerText='Creating...';">
-<div>
-<label>Name: <input type="text" name="name" required></label>
-</div>
-<div>
-<label>Description: <textarea name="description" rows="3" required></textarea></label>
-</div>
-<div>
-<label>Max Members: <input type="number" name="maxMembers" value="10" min="1" max="50"></label>
-</div>
-<button type="submit" class="btn">Create Group</button>
-</form>
-</section>
-
-<section>
 <h2>Open Groups</h2>
 <% if (typeof openGroups === 'undefined' || !Array.isArray(openGroups) || openGroups.length === 0) { %>
 <div class="empty-state">No other open groups available at the moment.</div>
@@ -82,5 +72,47 @@
 <% }) %>
 <% } %>
 </section>
+
+<!-- Visible AI Assistant Widget -->
+<div class="card" style="margin-top: 2rem; border-color: var(--accent-green);">
+    <h3 style="color: var(--primary-color);">🤖 AI Study Assistant</h3>
+    <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">Ask the AI assistant for study group suggestions, meeting ideas, or topics.</p>
+
+    <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
+        <input type="text" id="ai-prompt-input" placeholder="e.g., Suggest a study topic for Node.js..." style="margin-bottom: 0;" />
+        <button type="button" id="ai-ask-btn" class="btn" onclick="askAI()">Ask AI</button>
+    </div>
+
+    <div id="ai-response-box" style="background: var(--bg-light); padding: 1rem; border-radius: var(--radius); border: 1px solid var(--border-color); display: none;">
+        <strong>AI Recommendation:</strong>
+        <p id="ai-output-text" style="margin-top: 0.5rem; color: var(--text-main);"></p>
+    </div>
+</div>
+
+<script>
+async function askAI() {
+    const input = document.getElementById('ai-prompt-input').value;
+    const outputBox = document.getElementById('ai-response-box');
+    const outputText = document.getElementById('ai-output-text');
+
+    if (!input.trim()) return;
+
+    outputText.textContent = "Thinking...";
+    outputBox.style.display = "block";
+
+    try {
+        const res = await fetch('/groups/api/ai-help', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ prompt: input })
+        });
+        const data = await res.json();
+        outputText.textContent = data.response;
+    } catch (err) {
+        outputText.textContent = "Error connecting to AI service.";
+    }
+}
+</script>
+
 </body>
 </html>

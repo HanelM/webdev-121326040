@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create New Study Group</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <nav style="display: flex; justify-content: space-between; align-items: center;">
+        <span>Welcome, <strong><%= (typeof user !== 'undefined' && user.name) ? user.name + ' ' + (user.surname || '') : 'User' %></strong> (<%= user.email %>)</span>
+        <div style="display: flex; gap: 1rem; align-items: center;">
+            <a href="/groups" class="btn" style="text-decoration: none; padding: 0.4rem 0.8rem; font-size: 0.875rem;">Dashboard</a>
+            <form action="/logout" method="POST" style="margin:0;"><button type="submit" class="btn" style="background-color: var(--danger-color, #dc3545); padding: 0.4rem 0.8rem; font-size: 0.875rem;">Logout</button></form>
+        </div>
+    </nav>
+
+    <h1>Create New Study Group</h1>
+
+    <% if (typeof error !== 'undefined' && error) { %>
+    <div class="error-banner"><%= error %></div>
+    <% } %>
+
+    <form action="/groups" method="POST" class="card" onsubmit="this.querySelector('button').disabled=true; this.querySelector('button').innerText='Creating...';">
+        <div>
+            <label>Group Name: <input type="text" name="name" required></label>
+        </div>
+        <div>
+            <label>Description: <textarea name="description" rows="4" required></textarea></label>
+        </div>
+        <div>
+            <label>Max Members: <input type="number" name="maxMembers" value="10" min="1" max="50"></label>
+        </div>
+        <button type="submit" class="btn">Create Group</button>
+    </form>
+</body>
+</html>

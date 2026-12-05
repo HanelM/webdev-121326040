@@ -1,16 +1,15 @@
 const express = require('express');
 const router = express.Router();
 const GroupService = require('../services/groupService');
+const GroupRepository = require('../data/groupRepository');
 const ModelService = require('../services/modelService');
 
 // Middleware to check if user is authenticated
 function requireAuth(req, res, next) {
     if (!req.session.user) {
         if (req.xhr || req.headers.accept?.indexOf('json') > -1) {
-            // [AC-8] An unauthenticated user cannot access group creation endpoints via direct API calls
             return res.status(401).json({ error: 'Unauthorized' });
         }
-        // [AC-1] A visitor who opens /groups without being signed in is automatically redirected to /login
         return res.redirect('/login');
     }
     next();
@@ -28,7 +27,12 @@ router.get('/', async (req, res) => {
     }
 });
 
-// Create group
+// Render Create Group Page
+router.get('/new', (req, res) => {
+    res.render('groups/new-group', { user: req.session.user, error: null });
+});
+
+// Create group submission
 router.post('/', async (req, res) => {
     try {
         const { name, description, maxMembers } = req.body;
@@ -39,9 +43,35 @@ router.post('/', async (req, res) => {
         });
         res.redirect('/groups');
     } catch (error) {
-        const dashboardData = await GroupService.listUserDashboard(req.session.user.id);
-        res.status(error.status || 400).render('groups/index', {
-            ...dashboardData,
+        res.status(error.status || 400).render('groups/new-group', {
+            user: req.session.user,
+            error: error.message
+        });
+    }
+});
+
+// Render Create Meeting Page (with user's joined groups for selection dropdown)
+router.get('/meetings/new', async (req, res) => {
+    try {
+        const joinedGroups = await GroupRepository.listJoinedByUser(req.session.user.id);
+        res.render('groups/new-meeting', { groups: joinedGroups, user: req.session.user, error: null });
+    } catch (error) {
+        res.status(500).send(error.message);
+    }
+});
+
+// Schedule meeting submission
+router.post('/meetings', async (req, res) => {
+    try {
+        const { groupId, title, startTime, endTime, location } = req.body;
+        await GroupService.scheduleMeeting(parseInt(groupId), req.session.user.id, {
+            title, startTime, endTime, location
+        });
+        res.redirect(`/groups/${groupId}`);
+    } catch (error) {
+        const joinedGroups = await GroupRepository.listJoinedByUser(req.session.user.id);
+        res.status(error.status || 400).render('groups/new-meeting', {
+            groups: joinedGroups,
             user: req.session.user,
             error: error.message
         });
@@ -67,9 +97,9 @@ router.post('/:id/join', async (req, res) => {
         await GroupService.joinGroup(parseInt(req.params.id), req.session.user.id);
         res.redirect(`/groups/${req.params.id}`);
     } catch (error) {
-        const groupDetails = await GroupService.getGroupDetails(parseInt(req.params.id), req.session.user.id);
-        res.status(error.status || 400).render('groups/show', {
-            group: groupDetails,
+        const dashboardData = await GroupService.listUserDashboard(req.session.user.id);
+        res.status(error.status || 400).render('groups/index', {
+            ...dashboardData,
             user: req.session.user,
             error: error.message
         });
@@ -91,7 +121,7 @@ router.post('/:id/leave', async (req, res) => {
     }
 });
 
-// Schedule meeting
+// Schedule meeting from specific group page
 router.post('/:id/meetings', async (req, res) => {
     try {
         const { title, startTime, endTime, location } = req.body;
