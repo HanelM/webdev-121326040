@@ -4,81 +4,91 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><%= group.name %> - Study Group</title>
-    <style>
-        :root { --primary: #4a90e2; --error: #d0021b; --success: #417505; --gray: #9b9b9b; --spacing: 1rem; }
-        body { font-family: sans-serif; line-height: 1.6; max-width: 800px; margin: 2rem auto; padding: 0 var(--spacing); }
-        .card { border: 1px solid #ddd; padding: var(--spacing); margin-bottom: var(--spacing); border-radius: 4px; }
-        .error-banner { background: #fee; color: var(--error); padding: var(--spacing); border: 1px solid var(--error); margin-bottom: var(--spacing); }
-        .empty-state { color: var(--gray); font-style: italic; text-align: center; padding: 1rem; }
-        .btn { background: var(--primary); color: white; border: none; padding: 0.5rem 1rem; border-radius: 4px; cursor: pointer; }
-        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-        nav { margin-bottom: 2rem; }
-    </style>
+    <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-    <nav><a href="/groups">← Back to Dashboard</a></nav>
+    <header>
+        <h1>Study Groups Platform</h1>
+        <nav style="margin-bottom: 0;">
+            <a href="/groups">← Back to Dashboard</a>
+        </nav>
+    </header>
 
-    <h1><%= group.name %></h1>
-    <p><%= group.description %></p>
+    <main>
+        <h2><%= group.name %></h2>
+        <p style="color: var(--text-muted); margin-bottom: 1.5rem;"><%= group.description %></p>
 
-    <% if (error) { %>
-        <div class="error-banner"><%= error %></div>
-    <% } %>
-
-    <div class="card">
-        <h3>Members (<%= group.members.length %> / <%= group.max_members %>)</h3>
-        <ul>
-            <% group.members.forEach(member => { %>
-                <li><%= member.name %> <%= member.id === group.owner_id ? '(Owner)' : '' %></li>
-            <% }) %>
-        </ul>
-
-        <% if (!group.isMember) { %>
-            <!-- [AC-9] A student who views an open study group details page sees a "Join Group" button -->
-            <form action="/groups/<%= group.id %>/join" method="POST" onsubmit="this.querySelector('button').disabled=true; this.querySelector('button').innerText='Joining...';">
-                <button type="submit" class="btn">Join Group</button>
-            </form>
-        <% } else if (!group.isOwner) { %>
-            <form action="/groups/<%= group.id %>/leave" method="POST" onsubmit="this.querySelector('button').disabled=true; this.querySelector('button').innerText='Leaving...';">
-                <button type="submit" class="btn" style="background: var(--error);">Leave Group</button>
-            </form>
-        <% } %>
-    </div>
-
-    <section>
-        <h2>Meetings</h2>
-        <% if (group.meetings.length === 0) { %>
-            <div class="empty-state">No meetings scheduled for this group.</div>
-        <% } else { %>
-            <% group.meetings.forEach(meeting => { %>
-                <div class="card">
-                    <strong><%= meeting.title %></strong>
-                    <br>🕒 <%= new Date(meeting.start_time).toLocaleString() %> - <%= new Date(meeting.end_time).toLocaleTimeString() %>
-                    <br>📍 <%= meeting.location %>
-                </div>
-            <% }) %>
-        <% } %>
-
-        <% if (group.isOwner) { %>
-            <div class="card">
-                <h3>Schedule New Meeting</h3>
-                <form action="/groups/<%= group.id %>/meetings" method="POST" onsubmit="this.querySelector('button').disabled=true; this.querySelector('button').innerText='Scheduling...';">
-                    <div style="margin-bottom: 0.5rem;">
-                        <label>Title: <input type="text" name="title" required style="width: 100%;"></label>
-                    </div>
-                    <div style="margin-bottom: 0.5rem;">
-                        <label>Start: <input type="datetime-local" name="startTime" required></label>
-                    </div>
-                    <div style="margin-bottom: 0.5rem;">
-                        <label>End: <input type="datetime-local" name="endTime" required></label>
-                    </div>
-                    <div style="margin-bottom: 0.5rem;">
-                        <label>Location: <input type="text" name="location" required style="width: 100%;"></label>
-                    </div>
-                    <button type="submit" class="btn">Schedule Meeting</button>
-                </form>
+        <% if (error) { %>
+            <div class="card" style="border-color: var(--danger-color); background-color: #fff5f5; color: var(--danger-color); margin-bottom: 1.5rem;">
+                <%= error %>
             </div>
         <% } %>
-    </section>
+
+        <div class="card" style="margin-bottom: 2rem;">
+            <h3>Members (<%= group.members.length %> / <%= group.max_members %>)</h3>
+            <ul style="list-style-type: disc; padding-left: 1.5rem; margin-bottom: 1.5rem;">
+                <% group.members.forEach(member => { %>
+                    <li style="margin-bottom: 0.25rem;"><%= member.name %> <span style="color: var(--text-muted);"><%= member.id === group.owner_id ? '(Owner)' : '' %></span></li>
+                <% }) %>
+            </ul>
+
+            <% if (!group.isMember) { %>
+                <!-- [AC-9] A student who views an open study group details page sees a "Join Group" button -->
+                <form action="/groups/<%= group.id %>/join" method="POST" style="margin: 0;" onsubmit="this.querySelector('button').disabled=true; this.querySelector('button').innerText='Joining...';">
+                    <button type="submit" class="btn">Join Group</button>
+                </form>
+            <% } else if (!group.isOwner) { %>
+                <form action="/groups/<%= group.id %>/leave" method="POST" style="margin: 0;" onsubmit="this.querySelector('button').disabled=true; this.querySelector('button').innerText='Leaving...';">
+                    <button type="submit" class="btn" style="background-color: var(--danger-color);">Leave Group</button>
+                </form>
+            <% } %>
+        </div>
+
+        <section style="margin-bottom: 2rem;">
+            <h3>Meetings</h3>
+            <% if (group.meetings.length === 0) { %>
+                <div class="card" style="text-align: center; color: var(--text-muted);">
+                    <p style="font-style: italic;">No meetings scheduled for this group.</p>
+                </div>
+            <% } else { %>
+                <% group.meetings.forEach(meeting => { %>
+                    <div class="card" style="border-left: 4px solid var(--accent-green); margin-bottom: 1rem;">
+                        <strong><%= meeting.title %></strong>
+                        <br><span style="color: var(--text-muted); font-size: 0.9rem;">🕒 <%= new Date(meeting.start_time).toLocaleString() %> - <%= new Date(meeting.end_time).toLocaleTimeString() %></span>
+                        <br><span style="color: var(--text-muted); font-size: 0.9rem;">📍 <%= meeting.location %></span>
+                    </div>
+                <% }) %>
+            <% } %>
+
+            <% if (group.isOwner) { %>
+                <div class="card" style="margin-top: 1.5rem;">
+                    <h3>Schedule New Meeting</h3>
+                    <form action="/groups/<%= group.id %>/meetings" method="POST" onsubmit="this.querySelector('button').disabled=true; this.querySelector('button').innerText='Scheduling...';">
+                        <div style="margin-bottom: 1rem;">
+                            <label for="title">Title:</label>
+                            <input type="text" id="title" name="title" required />
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <label for="startTime">Start:</label>
+                            <input type="datetime-local" id="startTime" name="startTime" required />
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <label for="endTime">End:</label>
+                            <input type="datetime-local" id="endTime" name="endTime" required />
+                        </div>
+                        <div style="margin-bottom: 1.25rem;">
+                            <label for="location">Location:</label>
+                            <input type="text" id="location" name="location" required />
+                        </div>
+                        <button type="submit" class="btn">Schedule Meeting</button>
+                    </form>
+                </div>
+            <% } %>
+        </section>
+    </main>
+
+    <footer>
+        &copy; 2026 Study Groups Platform. All rights reserved.
+    </footer>
 </body>
 </html>
