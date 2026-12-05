@@ -20,7 +20,7 @@ if (missing.length > 0) {
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
-// [ADDED] Serve static files from the public directory for style.css
+// Serve static files from the public directory for style.css
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.use(session({
@@ -42,7 +42,7 @@ app.set('views', path.join(__dirname, 'views'));
 app.use('/', authRoutes);
 app.use('/groups', groupRoutes);
 
-// [ADDED] Global AI help endpoint for the frontend UI widget
+// Global AI help endpoint for the frontend UI widget
 app.post('/api/ai-help', async (req, res) => {
     try {
         const { prompt } = req.body;
@@ -63,18 +63,16 @@ app.get('/health', (req, res) => {
     res.json({ status: 'ok', db: 'ok' });
 });
 
-// Handle unknown pages (404)
-app.use((req, res) => {
-    res.status(404).json({ error: 'Not found' });
+// Handle unknown pages (404) - Updated to prevent capturing static asset failures as API json errors
+app.use((req, res, next) => {
+    res.status(404).send('Page not found');
 });
 
 // Centralized error handling middleware
 app.use((err, req, res, next) => {
     console.error(err);
     const status = err.status ?? 500;
-    res.status(status).json({
-        error: status < 500 ? 'That request is not valid' : 'Something went wrong on our side'
-    });
+    res.status(status).send(status < 500 ? 'That request is not valid' : 'Something went wrong on our side');
 });
 
 const PORT = process.env.PORT || 3000;
