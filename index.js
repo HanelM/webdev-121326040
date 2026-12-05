@@ -17,6 +17,10 @@ if (missing.length > 0) {
 // Middleware
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
+
+// Serve static files from the public directory (required for style.css)
+app.use(express.static(path.join(__dirname, 'public')));
+
 app.use(session({
     secret: process.env.SESSION_SECRET,
     resave: false,
@@ -42,18 +46,16 @@ app.get('/health', (req, res) => {
     res.json({ status: 'ok', db: 'ok' });
 });
 
-// Handle unknown pages (404)
+// Handle unknown pages (404) - Sends plain text to prevent JSON errors on static assets
 app.use((req, res) => {
-    res.status(404).json({ error: 'Not found' });
+    res.status(404).send('Page not found');
 });
 
 // Centralized error handling middleware
 app.use((err, req, res, next) => {
     console.error(err);
     const status = err.status ?? 500;
-    res.status(status).json({
-        error: status < 500 ? 'That request is not valid' : 'Something went wrong on our side'
-    });
+    res.status(status).send(status < 500 ? 'That request is not valid' : 'Something went wrong on our side');
 });
 
 const PORT = process.env.PORT || 3000;
