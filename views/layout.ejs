@@ -8,10 +8,10 @@
 </head>
 <body>
     <header>
-        <h1>Study Groups Platform</h1>
-        <nav>
-            <a href="/groups">Dashboard</a>
-            <a href="/logout">Sign Out</a>
+        <h1 style="margin:0; font-size: 1.25rem;">Study Groups Platform</h1>
+        <nav style="margin:0; border:none; box-shadow:none; padding:0; background:transparent;">
+            <a href="/groups" style="color: var(--primary-color); text-decoration: none; font-weight: 600; margin-right: 1.5rem;">Dashboard</a>
+            <a href="/logout" style="color: var(--text-muted); text-decoration: none; font-weight: 500;">Sign Out</a>
         </nav>
     </header>
     <main>
@@ -24,7 +24,7 @@
 
             <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
                 <input type="text" id="ai-prompt-input" placeholder="e.g., Suggest a study topic for Node.js..." style="margin-bottom: 0;" />
-                <button type="button" id="ai-ask-btn" onclick="askAI()">Ask AI</button>
+                <button type="button" id="ai-ask-btn" class="btn" onclick="askAI()">Ask AI</button>
             </div>
 
             <div id="ai-response-box" style="background: var(--bg-light); padding: 1rem; border-radius: var(--radius); border: 1px solid var(--border-color); display: none;">
@@ -33,7 +33,7 @@
             </div>
         </div>
     </main>
-    <footer>
+    <footer style="text-align: center; margin-top: 3rem; color: var(--text-muted); font-size: 0.875rem;">
         &copy; 2026 Study Groups Platform. All rights reserved.
     </footer>
 
