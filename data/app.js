@@ -20,8 +20,8 @@ if (missing.length > 0) {
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
-// Serve static files from the public directory for style.css
-app.use(express.static(path.join(__dirname, 'public')));
+// Serve static files from the root public directory
+app.use(express.static(path.join(__dirname, '../public')));
 
 app.use(session({
     secret: process.env.SESSION_SECRET,
