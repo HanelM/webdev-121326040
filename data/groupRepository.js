@@ -148,19 +148,40 @@ class GroupRepository {
     }
 
     static async listMeetingsByGroup(groupId) {
+    if (this.isPostgres()) {
+        const result = await db.query(`
+            SELECT * FROM meetings
+            WHERE group_id = $1
+            ORDER BY start_time ASC
+        `, [groupId]);
+        return result.rows || [];
+    } else {
+        const rows = db.prepare(`
+            SELECT * FROM meetings
+            WHERE group_id = ?
+            ORDER BY start_time ASC
+        `).all(groupId);
+        return rows || [];
+    }
+}
+
+    static async findOverlappingMeeting(groupId, startTime, endTime) {
         if (this.isPostgres()) {
             const result = await db.query(`
                 SELECT * FROM meetings
                 WHERE group_id = $1
-                ORDER BY start_time ASC
-            `, [groupId]);
-            return result.rows;
+                AND start_time < $3 AND end_time > $2
+                LIMIT 1
+            `, [groupId, startTime, endTime]);
+            return result.rows[0];
         } else {
+            // FIX: Pass endTime as 2nd arg and startTime as 3rd arg for SQLite
             return db.prepare(`
                 SELECT * FROM meetings
                 WHERE group_id = ?
-                ORDER BY start_time ASC
-            `).all(groupId);
+                AND start_time < ? AND end_time > ?
+                LIMIT 1
+            `).get(groupId, endTime, startTime);
         }
     }
 
@@ -183,33 +204,6 @@ class GroupRepository {
                 WHERE ms.user_id = ? AND m.start_time >= ?
                 ORDER BY m.start_time ASC
             `).all(userId, now);
-        }
-    }
-
-    static async findOverlappingMeeting(groupId, startTime, endTime) {
-        if (this.isPostgres()) {
-            const result = await db.query(`
-                SELECT * FROM meetings
-                WHERE group_id = $1
-                AND (
-                    (start_time <= $2 AND end_time > $3) OR
-                    (start_time < $4 AND end_time >= $5) OR
-                    (start_time >= $6 AND start_time < $7)
-                )
-                LIMIT 1
-            `, [groupId, startTime, startTime, endTime, endTime, startTime, endTime]);
-            return result.rows[0];
-        } else {
-            return db.prepare(`
-                SELECT * FROM meetings
-                WHERE group_id = ?
-                AND (
-                    (start_time <= ? AND end_time > ?) OR
-                    (start_time < ? AND end_time >= ?) OR
-                    (start_time >= ? AND start_time < ?)
-                )
-                LIMIT 1
-            `).get(groupId, startTime, startTime, endTime, endTime, startTime, endTime);
         }
     }
 }

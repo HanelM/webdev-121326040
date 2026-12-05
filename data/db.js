@@ -8,7 +8,7 @@ const pool = new Pool({
 });
 
 pool.on('connect', () => {
-    console.log('Connected to Neon PostgreSQL database.');
+    console.error('Connected to Neon PostgreSQL database.');
 });
 
 module.exports = pool;

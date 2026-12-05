@@ -92,7 +92,7 @@ class GroupService {
     }
 
     static async searchMaterials(query, userId) {
-        const dashboard = await this.listUserDashboard(userId);
+
         return {
             query,
             results: []
@@ -112,18 +112,25 @@ class GroupService {
             throw error;
         }
 
-        // Basic validation
+        // Basic validation with status codes
         if (!title || !startTime || !endTime || !location) {
-            throw new Error('All meeting fields are required');
+            const error = new Error('All meeting fields are required');
+            error.status = 400;
+            throw error;
         }
 
-        // [AC-4] An owner who schedules a meeting with past dates sees a validation error
+// [AC-4] An owner who schedules a meeting with past dates sees a validation error
         if (new Date(startTime) < new Date()) {
-            throw new Error('Past dates not allowed');
+            const error = new Error('Past dates not allowed');
+            error.status = 400;
+            throw error;
         }
 
+        // [AC-6] Start time must be before end time
         if (new Date(startTime) >= new Date(endTime)) {
-            throw new Error('Start time must be before end time');
+            const error = new Error('Start time must be before end time');
+            error.status = 400;
+            throw error;
         }
 
         // Overlap validation (Business rule for 409 Conflict)

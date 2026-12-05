@@ -59,7 +59,7 @@ test('Study Groups Platform - Acceptance Criteria', async (t) => {
             assert.fail('Should have thrown an error');
         } catch (error) {
             assert.strictEqual(error.message, 'Past dates not allowed');
-            const meetings = GroupRepository.listMeetingsByGroup(group.id);
+            const meetings = await GroupRepository.listMeetingsByGroup(group.id); // Added await here
             assert.strictEqual(meetings.length, 0);
         }
     });

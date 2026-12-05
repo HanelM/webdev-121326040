@@ -16,7 +16,7 @@ if (isProduction) {
     });
 
     db = pool;
-    console.log('Connected to Neon PostgreSQL database.');
+    console.error('Connected to Neon PostgreSQL database.');
 } else {
     // Development / Local Testing: SQLite configuration
     const dbPath = path.join(__dirname, '../database.sqlite');
@@ -45,7 +45,7 @@ if (isProduction) {
 
     sqliteDb.exec('PRAGMA foreign_keys = ON;');
     db = sqliteDb;
-    console.log('Connected to local SQLite database.');
+    console.error('Connected to local SQLite database.');
 }
 
 module.exports = db;
