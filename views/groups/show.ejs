@@ -1,74 +1,71 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title><%= group.name %> - Study Group</title>
-<link rel="stylesheet" href="/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= group.name %> - Details</title>
+    <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<nav><a href="/groups" style="color: var(--primary-color); text-decoration: none; font-weight: 600;">← Back to Dashboard</a></nav>
+    <header class="top-nav">
+        <a href="/groups" class="nav-brand">🎓 StudyGroups</a>
+        <% if (typeof user !== 'undefined' && user) { %>
+            <div class="user-meta-header">
+                <span>👤 <strong><%= user.name %> <%= user.surname || '' %></strong></span>
+                <form action="/logout" method="POST" style="margin:0;">
+                    <button type="submit" class="logout-btn">Logout</button>
+                </form>
+            </div>
+        <% } %>
+    </header>
 
-<h1><%= group.name %></h1>
-<p style="color: var(--text-muted); margin-bottom: 1.5rem;"><%= group.description %></p>
+    <main>
+        <div class="card" style="margin-bottom: 1.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: start;">
+                <div>
+                    <h1 style="color: var(--primary-color); font-size: 1.5rem; margin-bottom: 0.5rem;"><%= group.name %></h1>
+                    <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1rem;"><%= group.description %></p>
+                    <span class="badge-active">Max Members: <%= group.max_members || 10 %></span>
+                </div>
+                <a href="/groups" class="btn btn-outline">← Back to Dashboard</a>
+            </div>
+        </div>
 
-<% if (error) { %>
-<div class="error-banner"><%= error %></div>
-<% } %>
+        <div class="dashboard-grid">
+            <div>
+                <div class="card">
+                    <h3 style="color: var(--primary-color); font-size: 1.1rem; margin-bottom: 1rem;">📅 Scheduled Meetings for this Group</h3>
+                    <% if (!group.meetings || group.meetings.length === 0) { %>
+                        <p style="color: var(--text-muted); font-size: 0.85rem; font-style: italic;">No meetings scheduled for this group yet.</p>
+                    <% } else { %>
+                        <% group.meetings.forEach(m => { %>
+                            <div class="list-item" style="border-left: 4px solid var(--accent-green); padding-left: 0.75rem;">
+                                <div>
+                                    <strong><%= m.title %></strong>
+                                    <p style="font-size: 0.8rem; color: var(--text-muted);">🕒 <%= new Date(m.start_time).toLocaleString() }} @ <%= m.location %></p>
+                                </div>
+                            </div>
+                        <% }) %>
+                    <% } %>
+                </div>
+            </div>
 
-<div class="card">
-<h3>Members (<%= group.members.length %> / <%= group.max_members %>)</h3>
-<ul style="margin-bottom: 1.5rem; padding-left: 1.5rem;">
-<% group.members.forEach(member => { %>
-<li><%= member.name %> <%= member.id === group.owner_id ? '(Owner)' : '' %></li>
-<% }) %>
-</ul>
-
-<% if (!group.isMember) { %>
-<form action="/groups/<%= group.id %>/join" method="POST" onsubmit="this.querySelector('button').disabled=true; this.querySelector('button').innerText='Joining...';">
-<button type="submit" class="btn">Join Group</button>
-</form>
-<% } else if (!group.isOwner) { %>
-<form action="/groups/<%= group.id %>/leave" method="POST" onsubmit="this.querySelector('button').disabled=true; this.querySelector('button').innerText='Leaving...';">
-<button type="submit" class="btn" style="background-color: var(--danger-color);">Leave Group</button>
-</form>
-<% } %>
-</div>
-
-<section>
-<h2>Meetings</h2>
-<% if (group.meetings.length === 0) { %>
-<div class="empty-state">No meetings scheduled for this group.</div>
-<% } else { %>
-<% group.meetings.forEach(meeting => { %>
-<div class="card">
-<strong><%= meeting.title %></strong>
-<br><span style="color: var(--text-muted);">🕒 <%= new Date(meeting.start_time).toLocaleString() %> - <%= new Date(meeting.end_time).toLocaleTimeString() %></span>
-<br><span style="color: var(--text-muted);">📍 <%= meeting.location %></span>
-</div>
-<% }) %>
-<% } %>
-
-<% if (group.isOwner) { %>
-<div class="card">
-<h3>Schedule New Meeting</h3>
-<form action="/groups/<%= group.id %>/meetings" method="POST" onsubmit="this.querySelector('button').disabled=true; this.querySelector('button').innerText='Scheduling...';">
-<div>
-<label>Title: <input type="text" name="title" required></label>
-</div>
-<div>
-<label>Start: <input type="datetime-local" name="startTime" required></label>
-</div>
-<div>
-<label>End: <input type="datetime-local" name="endTime" required></label>
-</div>
-<div>
-<label>Location: <input type="text" name="location" required></label>
-</div>
-<button type="submit" class="btn">Schedule Meeting</button>
-</form>
-</div>
-<% } %>
-</section>
+            <div>
+                <div class="card">
+                    <h3 style="color: var(--primary-color); font-size: 1.1rem; margin-bottom: 1rem;">👥 Group Members</h3>
+                    <% if (!group.members || group.members.length === 0) { %>
+                        <p style="color: var(--text-muted); font-size: 0.85rem; font-style: italic;">No members listed.</p>
+                    <% } else { %>
+                        <% group.members.forEach(member => { %>
+                            <div class="list-item">
+                                <span>👤 <%= member.name %></span>
+                                <span style="font-size: 0.75rem; color: var(--text-muted);"><%= member.email %></span>
+                            </div>
+                        <% }) %>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </main>
 </body>
 </html>

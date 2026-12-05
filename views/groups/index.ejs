@@ -63,11 +63,13 @@
             flex: 1;
             max-width: 450px;
             position: relative;
+            display: flex;
+            align-items: center;
         }
 
         .nav-search input {
             width: 100%;
-            padding: 0.5rem 1rem 0.5rem 2.2rem;
+            padding: 0.5rem 1rem 0.5rem 2.4rem;
             border: 1px solid var(--border-color);
             border-radius: 20px;
             background-color: var(--bg-light);
@@ -75,12 +77,18 @@
             margin-bottom: 0;
         }
 
-        .nav-search span {
+        .nav-search .search-icon {
             position: absolute;
-            left: 0.8rem;
-            top: 50%;
-            transform: translateY(-50%);
+            left: 0.9rem;
             color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .user-info-area {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 0.875rem;
         }
 
         .logout-btn {
@@ -240,27 +248,49 @@
             border-radius: 8px;
             font-size: 0.9rem;
         }
+
+        .error-banner {
+            background-color: #fde8e8;
+            color: var(--danger-color);
+            padding: 0.75rem 1rem;
+            border: 1px solid #f8d7da;
+            border-radius: var(--radius);
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+        }
     </style>
 </head>
 <body>
 
     <header class="top-nav">
         <a href="/groups" class="nav-brand">🎓 StudyGroups</a>
+
         <div class="nav-search">
-            <span>🔍</span>
-            <input type="text" placeholder="Search groups, games...">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="global-search" placeholder="Search" onkeyup="filterContent()">
         </div>
-        <form action="/logout" method="POST" style="margin:0;">
-            <button type="submit" class="logout-btn">🚪 Logout</button>
-        </form>
+
+        <% if (typeof user !== 'undefined' && user) { %>
+            <div class="user-info-area">
+                <span>👤 <strong><%= user.name %> <%= user.surname || '' %></strong></span>
+                <span>✉️ <%= user.email %></span>
+                <form action="/logout" method="POST" style="margin:0;">
+                    <button type="submit" class="logout-btn">Logout</button>
+                </form>
+            </div>
+        <% } %>
     </header>
 
     <main>
         <!-- Welcome Banner -->
         <div class="welcome-banner">
-            <h2>Welcome back, Alice Smith! 👋</h2>
+            <h2>Welcome back, <%= (typeof user !== 'undefined' && user.name) ? user.name + ' ' + (user.surname || '') : 'User' %>! 👋</h2>
             <p>Organize, join and manage your study groups with ease.</p>
         </div>
+
+        <% if (typeof error !== 'undefined' && error) { %>
+        <div class="error-banner"><%= error %></div>
+        <% } %>
 
         <div class="dashboard-grid">
             <!-- Left Column -->
@@ -270,67 +300,82 @@
                     <div class="section-header">
                         <h3>👥 My Groups</h3>
                         <div style="display: flex; gap: 0.5rem;">
-                            <a href="/groups/new" class="btn" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">+ Create New Group</a>
-                            <a href="/groups/meetings/new" class="btn btn-outline" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">📅 Schedule Meeting</a>
+                            <a href="/groups/new" class="btn" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">+ Create Group</a>
+                            <a href="/groups/meetings/new" class="btn btn-outline" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">📅 Add Meeting</a>
                         </div>
                     </div>
-                    <div class="list-item">
-                        <div>
-                            <strong><a href="#" style="color: var(--primary-color); text-decoration: none;">fizika</a></strong>
-                            <p style="font-size: 0.85rem; color: var(--text-muted);">prirodne nauke fizika</p>
-                        </div>
-                        <span class="badge-active">Active</span>
-                    </div>
-                    <div class="list-item">
-                        <div>
-                            <strong><a href="#" style="color: var(--primary-color); text-decoration: none;">ОИТ</a></strong>
-                            <p style="font-size: 0.85rem; color: var(--text-muted);">Cloud technologies</p>
-                        </div>
-                        <span class="badge-active">Active</span>
-                    </div>
+
+                    <% if (typeof myGroups === 'undefined' || !Array.isArray(myGroups) || myGroups.length === 0) { %>
+                        <p style="color: var(--text-muted); font-size: 0.9rem; font-style: italic;">You haven't joined any groups yet.</p>
+                    <% } else { %>
+                        <% myGroups.forEach(group => { %>
+                            <div class="list-item searchable-item">
+                                <div>
+                                    <strong>📚 <a href="/groups/<%= group.id %>" style="color: var(--primary-color); text-decoration: none;"><%= group.name %></a></strong>
+                                    <p style="font-size: 0.85rem; color: var(--text-muted);"><%= group.description %></p>
+                                </div>
+                                <span class="badge-active">Active</span>
+                            </div>
+                        <% }) %>
+                    <% } %>
                 </div>
 
-                <!-- Upcoming Meetings Section -->
+                <!-- Next Meeting Section -->
                 <div class="card">
                     <div class="section-header">
-                        <h3>📅 Upcoming Meetings</h3>
-                        <a href="#" class="view-all">View All →</a>
+                        <h3>📅 Next Meeting</h3>
+                        <a href="/groups" class="view-all">View All →</a>
                     </div>
-                    <div class="list-item" style="border-left: 4px solid var(--accent-green); padding-left: 0.75rem;">
-                        <div>
-                            <strong>Google cloud (ОИТ)</strong>
-                            <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.2rem;">🕒 12/8/2026, 9:40:00 PM @ 12610</p>
+
+                    <% if (typeof upcomingMeetings === 'undefined' || !Array.isArray(upcomingMeetings) || upcomingMeetings.length === 0) { %>
+                        <p style="color: var(--text-muted); font-size: 0.9rem; font-style: italic;">No upcoming meetings scheduled.</p>
+                    <% } else { %>
+                        <% const nextMeeting = upcomingMeetings[0]; %>
+                        <div class="list-item searchable-item" style="border-left: 4px solid var(--accent-green); padding-left: 0.75rem;">
+                            <div>
+                                <strong>⏰ <%= nextMeeting.title %></strong> <span style="font-size: 0.85rem; color: var(--text-muted);">(<%= nextMeeting.group_name %>)</span>
+                                <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.2rem;">🕒 <%= new Date(nextMeeting.start_time).toLocaleString() %> @ <%= nextMeeting.location %></p>
+                            </div>
+                            <a href="/groups/<%= nextMeeting.group_id %>" class="btn" style="padding: 0.3rem 0.6rem; font-size: 0.75rem;">View Details →</a>
                         </div>
-                        <a href="#" class="btn" style="padding: 0.3rem 0.6rem; font-size: 0.75rem;">View Details →</a>
-                    </div>
+                    <% } %>
                 </div>
 
                 <!-- Open Groups Section -->
                 <div class="card">
                     <div class="section-header">
                         <h3>🌐 Open Groups</h3>
-                        <a href="#" class="view-all">View All →</a>
+                        <a href="/groups" class="view-all">View All →</a>
                     </div>
-                    <div class="list-item">
-                        <div>
-                            <strong>Node.js Study Circle</strong>
-                            <p style="font-size: 0.85rem; color: var(--text-muted);">Weekly deep dive into Express and PostgreSQL.</p>
-                        </div>
-                        <button type="button" class="btn" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">Join Group</button>
-                    </div>
+
+                    <% if (typeof openGroups === 'undefined' || !Array.isArray(openGroups) || openGroups.length === 0) { %>
+                        <p style="color: var(--text-muted); font-size: 0.9rem; font-style: italic;">No open groups available.</p>
+                    <% } else { %>
+                        <% openGroups.forEach(group => { %>
+                            <div class="list-item searchable-item">
+                                <div>
+                                    <strong>🌐 <%= group.name %></strong>
+                                    <p style="font-size: 0.85rem; color: var(--text-muted);"><%= group.description %></p>
+                                </div>
+                                <form action="/groups/<%= group.id %>/join" method="POST" style="margin:0;">
+                                    <button type="submit" class="btn" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">Join Group</button>
+                                </form>
+                            </div>
+                        <% }) %>
+                    <% } %>
                 </div>
             </div>
 
             <!-- Right Column -->
             <div>
-                <!-- AI Study Assistant Widget -->
+                <!-- AI Study Assistant Widget (Scaled Down) -->
                 <div class="card" style="border-color: var(--accent-green);">
-                    <h3 style="color: var(--primary-color); margin-bottom: 0.5rem;">✨ AI Study Assistant</h3>
-                    <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1rem;">Ask the AI assistant for study group suggestions, meeting ideas, or topics.</p>
+                    <h3 style="color: var(--primary-color); font-size: 1rem; margin-bottom: 0.3rem;">✨ AI Study Assistant</h3>
+                    <p style="color: var(--text-muted); font-size: 0.8rem; margin-bottom: 0.75rem;">Ask AI for study group suggestions, meeting ideas, or topics.</p>
 
                     <div style="display: flex; gap: 0.4rem; margin-bottom: 0.75rem;">
                         <input type="text" id="ai-prompt-input" placeholder="Ask anything..." style="margin-bottom: 0; font-size: 0.85rem;" />
-                        <button type="button" id="ai-ask-btn" class="btn" onclick="askAI()" style="padding: 0.5rem 0.75rem;">➤</button>
+                        <button type="button" id="ai-ask-btn" class="btn" onclick="askAI()" style="padding: 0.5rem 0.75rem; font-size: 0.85rem;">➤</button>
                     </div>
 
                     <div id="ai-response-box" style="background: var(--bg-light); padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); display: none; font-size: 0.85rem;">
@@ -339,14 +384,14 @@
                     </div>
                 </div>
 
-                <!-- Stats Widget Card -->
+                <!-- Stats Widget Card (Smaller) -->
                 <div class="card stats-row">
                     <div class="stat-item">
-                        <div class="stat-num">2</div>
+                        <div class="stat-num"><%= (typeof myGroups !== 'undefined') ? myGroups.length : 0 %></div>
                         <div class="stat-label">My Groups</div>
                     </div>
                     <div class="stat-item" style="border-left: 1px solid var(--border-color); border-right: 1px solid var(--border-color);">
-                        <div class="stat-num">1</div>
+                        <div class="stat-num"><%= (typeof upcomingMeetings !== 'undefined') ? upcomingMeetings.length : 0 %></div>
                         <div class="stat-label">Upcoming</div>
                     </div>
                     <div class="stat-item">
@@ -356,20 +401,29 @@
                 </div>
 
                 <!-- Promotional Banner Card -->
-                <div class="card" style="background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%); text-align: center; padding: 1.5rem;">
-                    <h4 style="color: var(--primary-color); margin-bottom: 0.25rem;">Better together.</h4>
+                <div class="card" style="background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%); text-align: center; padding: 1.25rem;">
+                    <h4 style="color: var(--primary-color); font-size: 1rem; margin-bottom: 0.25rem;">Better together.</h4>
                     <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">Find your perfect study community!</p>
-                    <a href="#" class="btn" style="background-color: var(--primary-color); width: 100%; justify-content: center;">Explore Groups →</a>
+                    <a href="/groups" class="btn" style="background-color: var(--primary-color); width: 100%; justify-content: center; font-size: 0.85rem;">Explore Groups →</a>
                 </div>
             </div>
         </div>
     </main>
 
-    <footer style="text-align: center; margin-top: 3rem; color: var(--text-muted); font-size: 0.8rem;">
+    <footer style="text-align: center; margin-top: 2rem; color: var(--text-muted); font-size: 0.8rem;">
         &copy; 2026 Study Groups Platform. All rights reserved.
     </footer>
 
     <script>
+    function filterContent() {
+        const query = document.getElementById('global-search').value.toLowerCase();
+        const items = document.querySelectorAll('.searchable-item');
+        items.forEach(item => {
+            const text = item.textContent.toLowerCase();
+            item.style.display = text.includes(query) ? 'flex' : 'none';
+        });
+    }
+
     async function askAI() {
         const input = document.getElementById('ai-prompt-input').value;
         const outputBox = document.getElementById('ai-response-box');
@@ -389,7 +443,7 @@
             const data = await res.json();
             outputText.textContent = data.response;
         } catch (err) {
-            outputText.textContent = "Error connecting to AI service.";
+            outputText.textContent = "AI service is currently unavailable.";
         }
     }
     </script>

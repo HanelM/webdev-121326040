@@ -8,20 +8,19 @@
 </head>
 <body>
     <header class="top-nav">
-        <a href="/groups" class="nav-brand">
-            🎓 StudyGroups
-        </a>
+        <a href="/groups" class="nav-brand">🎓 StudyGroups</a>
+
         <div class="nav-search">
-            <span>🔍</span>
-            <input type="text" placeholder="Search groups, games...">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="global-search" placeholder="Search" onkeyup="filterContent()">
         </div>
+
         <% if (typeof user !== 'undefined' && user) { %>
-            <div style="display: flex; align-items: center; gap: 1rem;">
-                <span style="font-size: 0.85rem; color: var(--text-muted);">
-                    <strong><%= user.name %> <%= user.surname || '' %></strong>
-                </span>
+            <div class="user-meta-header">
+                <span>👤 <strong><%= user.name %> <%= user.surname || '' %></strong></span>
+                <span>✉️ <%= user.email %></span>
                 <form action="/logout" method="POST" style="margin:0;">
-                    <button type="submit" class="logout-btn">🚪 Logout</button>
+                    <button type="submit" class="logout-btn">Logout</button>
                 </form>
             </div>
         <% } %>
@@ -31,8 +30,19 @@
         <%- body %>
     </main>
 
-    <footer style="text-align: center; margin-top: 3rem; color: var(--text-muted); font-size: 0.8rem;">
+    <footer style="text-align: center; margin-top: 2rem; color: var(--text-muted); font-size: 0.75rem;">
         &copy; 2026 Study Groups Platform. All rights reserved.
     </footer>
+
+    <script>
+    function filterContent() {
+        const query = document.getElementById('global-search').value.toLowerCase();
+        const items = document.querySelectorAll('.searchable-item');
+        items.forEach(item => {
+            const text = item.textContent.toLowerCase();
+            item.style.display = text.includes(query) ? 'flex' : 'none';
+        });
+    }
+    </script>
 </body>
 </html>
