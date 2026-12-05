@@ -1,152 +1,397 @@
-<!-- Welcome Banner -->
-<div class="welcome-banner">
-    <h2>Welcome back, <%= (typeof user !== 'undefined' && user.name) ? user.name + ' ' + (user.surname || '') : 'User' %>! 👋</h2>
-    <p>Organize, join and manage your study groups with ease.</p>
-</div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Groups Platform</title>
+    <style>
+        :root {
+            --primary-color: #1b4332;
+            --primary-hover: #2d6a4f;
+            --accent-green: #52b788;
+            --bg-light: #f8f9fa;
+            --surface-white: #ffffff;
+            --text-main: #212529;
+            --text-muted: #6c757d;
+            --border-color: #dee2e6;
+            --danger-color: #dc3545;
+            --radius: 12px;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+        }
 
-<% if (typeof error !== 'undefined' && error) { %>
-<div class="error-banner"><%= error %></div>
-<% class="error-banner" %><% } %>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
 
-<div class="dashboard-grid">
-    <!-- Left Column -->
-    <div>
-        <!-- My Groups Section -->
-        <div class="card">
-            <div class="section-header">
-                <h3>👥 My Groups</h3>
-                <div style="display: flex; gap: 0.5rem;">
-                    <a href="/groups/new" class="btn" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">+ Create New Group</a>
-                    <a href="/groups/meetings/new" class="btn btn-outline" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">📅 Schedule Meeting</a>
-                </div>
-            </div>
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-main);
+            line-height: 1.5;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1.5rem 1rem;
+        }
 
-            <% if (typeof myGroups === 'undefined' || !Array.isArray(myGroups) || myGroups.length === 0) { %>
-                <p style="color: var(--text-muted); font-size: 0.9rem; font-style: italic;">You haven't joined any groups yet.</p>
-            <% } else { %>
-                <% myGroups.forEach(group => { %>
+        /* Top Navigation */
+        header.top-nav {
+            background-color: var(--surface-white);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 0.75rem 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            text-decoration: none;
+            font-size: 1.1rem;
+        }
+
+        .nav-search {
+            flex: 1;
+            max-width: 450px;
+            position: relative;
+        }
+
+        .nav-search input {
+            width: 100%;
+            padding: 0.5rem 1rem 0.5rem 2.2rem;
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            background-color: var(--bg-light);
+            font-size: 0.9rem;
+            margin-bottom: 0;
+        }
+
+        .nav-search span {
+            position: absolute;
+            left: 0.8rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        .logout-btn {
+            background-color: var(--danger-color);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.875rem;
+            text-decoration: none;
+        }
+
+        .logout-btn:hover {
+            opacity: 0.9;
+        }
+
+        /* Welcome Banner */
+        .welcome-banner {
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            border: 1px solid #a3e4d7;
+            border-radius: var(--radius);
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .welcome-banner h2 {
+            color: var(--primary-color);
+            font-size: 1.5rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .welcome-banner p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* Grid Layout */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 900px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background-color: var(--surface-white);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 1.25rem;
+            margin-bottom: 1.25rem;
+            box-shadow: var(--shadow);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .section-header h3 {
+            color: var(--primary-color);
+            font-size: 1.1rem;
+            margin: 0;
+        }
+
+        .view-all {
+            color: var(--accent-green);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .view-all:hover {
+            text-decoration: underline;
+        }
+
+        .list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .list-item:last-child {
+            border-bottom: none;
+        }
+
+        .badge-active {
+            background-color: #e8f5e9;
+            color: var(--primary-color);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .btn {
+            background-color: var(--primary-color);
+            color: var(--surface-white);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.875rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--bg-light);
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            text-align: center;
+            padding: 0.5rem 0;
+        }
+
+        .stat-item .stat-num {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .stat-item .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 0.65rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="top-nav">
+        <a href="/groups" class="nav-brand">🎓 StudyGroups</a>
+        <div class="nav-search">
+            <span>🔍</span>
+            <input type="text" placeholder="Search groups, games...">
+        </div>
+        <form action="/logout" method="POST" style="margin:0;">
+            <button type="submit" class="logout-btn">🚪 Logout</button>
+        </form>
+    </header>
+
+    <main>
+        <!-- Welcome Banner -->
+        <div class="welcome-banner">
+            <h2>Welcome back, Alice Smith! 👋</h2>
+            <p>Organize, join and manage your study groups with ease.</p>
+        </div>
+
+        <div class="dashboard-grid">
+            <!-- Left Column -->
+            <div>
+                <!-- My Groups Section -->
+                <div class="card">
+                    <div class="section-header">
+                        <h3>👥 My Groups</h3>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <a href="/groups/new" class="btn" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">+ Create New Group</a>
+                            <a href="/groups/meetings/new" class="btn btn-outline" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">📅 Schedule Meeting</a>
+                        </div>
+                    </div>
                     <div class="list-item">
                         <div>
-                            <strong><a href="/groups/<%= group.id %>" style="color: var(--primary-color); text-decoration: none;"><%= group.name %></a></strong>
-                            <p style="font-size: 0.85rem; color: var(--text-muted);"><%= group.description %></p>
+                            <strong><a href="#" style="color: var(--primary-color); text-decoration: none;">fizika</a></strong>
+                            <p style="font-size: 0.85rem; color: var(--text-muted);">prirodne nauke fizika</p>
                         </div>
                         <span class="badge-active">Active</span>
                     </div>
-                <% }) %>
-            <% } %>
-        </div>
-
-        <!-- Upcoming Meetings Section -->
-        <div class="card">
-            <div class="section-header">
-                <h3>📅 Upcoming Meetings</h3>
-                <a href="#" class="view-all">View All →</a>
-            </div>
-
-            <% if (typeof upcomingMeetings === 'undefined' || !Array.isArray(upcomingMeetings) || upcomingMeetings.length === 0) { %>
-                <p style="color: var(--text-muted); font-size: 0.9rem; font-style: italic;">No upcoming meetings scheduled.</p>
-            <% } else { %>
-                <% upcomingMeetings.forEach(meeting => { %>
-                    <div class="list-item" style="border-left: 4px solid var(--accent-green); padding-left: 0.75rem;">
-                        <div>
-                            <strong><%= meeting.title %></strong> <span style="font-size: 0.85rem; color: var(--text-muted);">(<%= meeting.group_name %>)</span>
-                            <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.2rem;">🕒 <%= new Date(meeting.start_time).toLocaleString() %> @ <%= meeting.location %></p>
-                        </div>
-                        <a href="/groups/<%= meeting.group_id %>" class="btn" style="padding: 0.3rem 0.6rem; font-size: 0.75rem;">View Details →</a>
-                    </div>
-                <% }) %>
-            <% } %>
-        </div>
-
-        <!-- Open Groups Section -->
-        <div class="card">
-            <div class="section-header">
-                <h3>🌐 Open Groups</h3>
-                <a href="#" class="view-all">View All →</a>
-            </div>
-
-            <% if (typeof openGroups === 'undefined' || !Array.isArray(openGroups) || openGroups.length === 0) { %>
-                <p style="color: var(--text-muted); font-size: 0.9rem; font-style: italic;">No open groups available.</p>
-            <% } else { %>
-                <% openGroups.forEach(group => { %>
                     <div class="list-item">
                         <div>
-                            <strong><%= group.name %></strong>
-                            <p style="font-size: 0.85rem; color: var(--text-muted);"><%= group.description %></p>
+                            <strong><a href="#" style="color: var(--primary-color); text-decoration: none;">ОИТ</a></strong>
+                            <p style="font-size: 0.85rem; color: var(--text-muted);">Cloud technologies</p>
                         </div>
-                        <form action="/groups/<%= group.id %>/join" method="POST" style="margin:0;">
-                            <button type="submit" class="btn" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">Join Group</button>
-                        </form>
+                        <span class="badge-active">Active</span>
                     </div>
-                <% }) %>
-            <% } %>
+                </div>
+
+                <!-- Upcoming Meetings Section -->
+                <div class="card">
+                    <div class="section-header">
+                        <h3>📅 Upcoming Meetings</h3>
+                        <a href="#" class="view-all">View All →</a>
+                    </div>
+                    <div class="list-item" style="border-left: 4px solid var(--accent-green); padding-left: 0.75rem;">
+                        <div>
+                            <strong>Google cloud (ОИТ)</strong>
+                            <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.2rem;">🕒 12/8/2026, 9:40:00 PM @ 12610</p>
+                        </div>
+                        <a href="#" class="btn" style="padding: 0.3rem 0.6rem; font-size: 0.75rem;">View Details →</a>
+                    </div>
+                </div>
+
+                <!-- Open Groups Section -->
+                <div class="card">
+                    <div class="section-header">
+                        <h3>🌐 Open Groups</h3>
+                        <a href="#" class="view-all">View All →</a>
+                    </div>
+                    <div class="list-item">
+                        <div>
+                            <strong>Node.js Study Circle</strong>
+                            <p style="font-size: 0.85rem; color: var(--text-muted);">Weekly deep dive into Express and PostgreSQL.</p>
+                        </div>
+                        <button type="button" class="btn" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">Join Group</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column -->
+            <div>
+                <!-- AI Study Assistant Widget -->
+                <div class="card" style="border-color: var(--accent-green);">
+                    <h3 style="color: var(--primary-color); margin-bottom: 0.5rem;">✨ AI Study Assistant</h3>
+                    <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1rem;">Ask the AI assistant for study group suggestions, meeting ideas, or topics.</p>
+
+                    <div style="display: flex; gap: 0.4rem; margin-bottom: 0.75rem;">
+                        <input type="text" id="ai-prompt-input" placeholder="Ask anything..." style="margin-bottom: 0; font-size: 0.85rem;" />
+                        <button type="button" id="ai-ask-btn" class="btn" onclick="askAI()" style="padding: 0.5rem 0.75rem;">➤</button>
+                    </div>
+
+                    <div id="ai-response-box" style="background: var(--bg-light); padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); display: none; font-size: 0.85rem;">
+                        <strong style="color: var(--primary-color);">AI Recommendation:</strong>
+                        <p id="ai-output-text" style="margin-top: 0.25rem; color: var(--text-main);"></p>
+                    </div>
+                </div>
+
+                <!-- Stats Widget Card -->
+                <div class="card stats-row">
+                    <div class="stat-item">
+                        <div class="stat-num">2</div>
+                        <div class="stat-label">My Groups</div>
+                    </div>
+                    <div class="stat-item" style="border-left: 1px solid var(--border-color); border-right: 1px solid var(--border-color);">
+                        <div class="stat-num">1</div>
+                        <div class="stat-label">Upcoming</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-num">0</div>
+                        <div class="stat-label">Achievements</div>
+                    </div>
+                </div>
+
+                <!-- Promotional Banner Card -->
+                <div class="card" style="background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%); text-align: center; padding: 1.5rem;">
+                    <h4 style="color: var(--primary-color); margin-bottom: 0.25rem;">Better together.</h4>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">Find your perfect study community!</p>
+                    <a href="#" class="btn" style="background-color: var(--primary-color); width: 100%; justify-content: center;">Explore Groups →</a>
+                </div>
+            </div>
         </div>
-    </div>
+    </main>
 
-    <!-- Right Column -->
-    <div>
-        <!-- AI Study Assistant Widget -->
-        <div class="card" style="border-color: var(--accent-green);">
-            <h3 style="color: var(--primary-color); margin-bottom: 0.5rem;">✨ AI Study Assistant</h3>
-            <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1rem;">Ask the AI assistant for study group suggestions, meeting ideas, or topics.</p>
+    <footer style="text-align: center; margin-top: 3rem; color: var(--text-muted); font-size: 0.8rem;">
+        &copy; 2026 Study Groups Platform. All rights reserved.
+    </footer>
 
-            <div style="display: flex; gap: 0.4rem; margin-bottom: 0.75rem;">
-                <input type="text" id="ai-prompt-input" placeholder="Ask anything..." style="margin-bottom: 0; font-size: 0.85rem;" />
-                <button type="button" id="ai-ask-btn" class="btn" onclick="askAI()" style="padding: 0.5rem 0.75rem;">➤</button>
-            </div>
+    <script>
+    async function askAI() {
+        const input = document.getElementById('ai-prompt-input').value;
+        const outputBox = document.getElementById('ai-response-box');
+        const outputText = document.getElementById('ai-output-text');
 
-            <div id="ai-response-box" style="background: var(--bg-light); padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); display: none; font-size: 0.85rem;">
-                <strong style="color: var(--primary-color);">AI Recommendation:</strong>
-                <p id="ai-output-text" style="margin-top: 0.25rem; color: var(--text-main);"></p>
-            </div>
-        </div>
+        if (!input.trim()) return;
 
-        <!-- Stats Widget Card -->
-        <div class="card stats-row">
-            <div class="stat-item">
-                <div class="stat-num"><%= (typeof myGroups !== 'undefined') ? myGroups.length : 0 %></div>
-                <div class="stat-label">My Groups</div>
-            </div>
-            <div class="stat-item" style="border-left: 1px solid var(--border-color); border-right: 1px solid var(--border-color);">
-                <div class="stat-num"><%= (typeof upcomingMeetings !== 'undefined') ? upcomingMeetings.length : 0 %></div>
-                <div class="stat-label">Upcoming</div>
-            </div>
-            <div class="stat-item">
-                <div class="stat-num">0</div>
-                <div class="stat-label">Achievements</div>
-            </div>
-        </div>
+        outputText.textContent = "Thinking...";
+        outputBox.style.display = "block";
 
-        <!-- Promotional Banner Card -->
-        <div class="card" style="background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%); text-align: center; padding: 1.5rem;">
-            <h4 style="color: var(--primary-color); margin-bottom: 0.25rem;">Better together.</h4>
-            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">Find your perfect study community!</p>
-            <a href="/groups" class="btn" style="background-color: var(--primary-color); width: 100%; justify-content: center;">Explore Groups →</a>
-        </div>
-    </div>
-</div>
-
-<script>
-async function askAI() {
-    const input = document.getElementById('ai-prompt-input').value;
-    const outputBox = document.getElementById('ai-response-box');
-    const outputText = document.getElementById('ai-output-text');
-
-    if (!input.trim()) return;
-
-    outputText.textContent = "Thinking...";
-    outputBox.style.display = "block";
-
-    try {
-        const res = await fetch('/groups/api/ai-help', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ prompt: input })
-        });
-        const data = await res.json();
-        outputText.textContent = data.response;
-    } catch (err) {
-        outputText.textContent = "Error connecting to AI service.";
+        try {
+            const res = await fetch('/groups/api/ai-help', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ prompt: input })
+            });
+            const data = await res.json();
+            outputText.textContent = data.response;
+        } catch (err) {
+            outputText.textContent = "Error connecting to AI service.";
+        }
     }
-}
-</script>
+    </script>
+</body>
+</html>
