@@ -1,108 +1,38 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Study Groups - Dashboard</title>
-    <link rel="stylesheet" href="/style.css">
-</head>
-<body>
-    <header>
-        <h1>Study Groups Platform</h1>
-        <nav style="margin-bottom: 0;">
-            <span style="color: var(--text-muted); align-self: center;">Welcome, <strong><%= (typeof user !== 'undefined' && user.name) ? user.name : 'User' %></strong></span>
-            <form action="/logout" method="POST" style="display:inline; margin-left: 1rem;">
-                <button type="submit" class="btn btn-secondary" style="padding: 0.5rem 1rem;">Sign Out</button>
-            </form>
-        </nav>
-    </header>
+<h2>Study Groups Dashboard</h2>
 
-    <main>
-        <h2>Study Groups Dashboard</h2>
-
-        <% if (typeof error !== 'undefined' && error) { %>
-            <div class="card" style="border-color: var(--danger-color); background-color: #fff5f5; color: var(--danger-color); margin-bottom: 1.5rem;">
-                <%= error %>
-            </div>
-        <% } %>
-
-        <section style="margin-bottom: 2rem;">
-            <h3>My Groups</h3>
-            <% if (typeof myGroups === 'undefined' || !Array.isArray(myGroups) || myGroups.length === 0) { %>
-                <div class="card" style="text-align: center; color: var(--text-muted);">
-                    <p style="font-style: italic;">You haven't joined any groups yet. Create one or join an open group below.</p>
-                </div>
-            <% } else { %>
-                <% myGroups.forEach(group => { %>
-                    <div class="card" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-                        <div>
-                            <strong><a href="/groups/<%= group.id %>" style="color: var(--primary-color); text-decoration: none;"><%= group.name %></a></strong>
-                            <p style="margin: 0.2rem 0 0 0; font-size: 0.9rem; color: var(--text-muted);"><%= group.description %></p>
-                        </div>
-                    </div>
+<div class="card">
+    <h3>My Groups</h3>
+    <% if (groups && groups.length > 0) { %>
+        <table>
+            <thead>
+                <tr>
+                    <th>Group Name</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% groups.forEach(group => { %>
+                    <tr>
+                        <td><strong><%= group.name %></strong></td>
+                        <td><%= group.description %></td>
+                    </tr>
                 <% }) %>
-            <% } %>
-        </section>
+            </tbody>
+        </table>
+    <% } else { %>
+        <p>You haven't joined any study groups yet.</p>
+    <% } %>
+</div>
 
-        <section style="margin-bottom: 2rem;">
-            <h3>Upcoming Meetings</h3>
-            <% if (typeof upcomingMeetings === 'undefined' || !Array.isArray(upcomingMeetings) || upcomingMeetings.length === 0) { %>
-                <div class="card" style="text-align: center; color: var(--text-muted);">
-                    <p style="font-style: italic;">No upcoming meetings scheduled.</p>
-                </div>
-            <% } else { %>
-                <% upcomingMeetings.forEach(meeting => { %>
-                    <div class="card" style="border-left: 4px solid var(--accent-green); margin-bottom: 1rem;">
-                        <strong><%= meeting.title %></strong> <span style="color: var(--text-muted); font-size: 0.9rem;">(<%= meeting.group_name %>)</span>
-                        <br><small style="color: var(--text-muted);"><%= new Date(meeting.start_time).toLocaleString() %> @ <%= meeting.location %></small>
-                    </div>
-                <% }) %>
-            <% } %>
-        </section>
-
-        <section style="margin-bottom: 2rem;">
-            <h3>Create New Group</h3>
-            <form action="/groups" method="POST" onsubmit="this.querySelector('button').disabled=true; this.querySelector('button').innerText='Creating...';">
-                <div style="margin-bottom: 1rem;">
-                    <label for="name">Name:</label>
-                    <input type="text" id="name" name="name" required />
-                </div>
-                <div style="margin-bottom: 1rem;">
-                    <label for="description">Description:</label>
-                    <textarea id="description" name="description" rows="3"></textarea>
-                </div>
-                <div style="margin-bottom: 1.25rem;">
-                    <label for="maxMembers">Max Members:</label>
-                    <input type="number" id="maxMembers" name="maxMembers" value="10" min="1" max="50" />
-                </div>
-                <button type="submit" class="btn">Create Group</button>
-            </form>
-        </section>
-
-        <section style="margin-bottom: 2rem;">
-            <h3>Open Groups</h3>
-            <% if (typeof openGroups === 'undefined' || !Array.isArray(openGroups) || openGroups.length === 0) { %>
-                <div class="card" style="text-align: center; color: var(--text-muted);">
-                    <p style="font-style: italic;">No other open groups available at the moment.</p>
-                </div>
-            <% } else { %>
-                <% openGroups.forEach(group => { %>
-                    <div class="card" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-                        <div>
-                            <strong><%= group.name %></strong>
-                            <p style="margin: 0.2rem 0 0 0; font-size: 0.9rem; color: var(--text-muted);"><%= group.description %></p>
-                        </div>
-                        <form action="/groups/<%= group.id %>/join" method="POST" style="margin: 0;" onsubmit="this.querySelector('button').disabled=true;">
-                            <button type="submit" class="btn">Join Group</button>
-                        </form>
-                    </div>
-                <% }) %>
-            <% } %>
-        </section>
-    </main>
-
-    <footer>
-        &copy; 2026 Study Groups Platform. All rights reserved.
-    </footer>
-</body>
-</html>
+<div class="card">
+    <h3>Create New Group</h3>
+    <form action="/groups" method="POST">
+        <label for="name">Name:</label>
+        <input type="text" id="name" name="name" required>
+        
+        <label for="description">Description:</label>
+        <textarea id="description" name="description" rows="3" required></textarea>
+        
+        <button type="submit">Create Group</button>
+    </form>
+</div>

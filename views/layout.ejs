@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Study Groups Platform</title>
+    <title><%= typeof title !== 'undefined' ? title : 'Study Groups Platform' %></title>
     <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -11,55 +11,15 @@
         <h1>Study Groups Platform</h1>
         <nav>
             <a href="/groups">Dashboard</a>
-            <a href="/logout">Sign Out</a>
+            <a href="/login">Sign In</a>
+            <a href="/register">Register</a>
         </nav>
     </header>
     <main>
         <%- body %>
-
-        <!-- Visible AI Assistant Widget -->
-        <div class="card" style="margin-top: 2rem; border-color: var(--accent-green);">
-            <h3 style="color: var(--primary-color);">🤖 AI Study Assistant</h3>
-            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">Ask the AI assistant for study group suggestions, meeting ideas, or topics.</p>
-
-            <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
-                <input type="text" id="ai-prompt-input" placeholder="e.g., Suggest a study topic for Node.js..." style="margin-bottom: 0;" />
-                <button type="button" id="ai-ask-btn" onclick="askAI()">Ask AI</button>
-            </div>
-
-            <div id="ai-response-box" style="background: var(--bg-light); padding: 1rem; border-radius: var(--radius); border: 1px solid var(--border-color); display: none;">
-                <strong>AI Recommendation:</strong>
-                <p id="ai-output-text" style="margin-top: 0.5rem; color: var(--text-main);"></p>
-            </div>
-        </div>
     </main>
     <footer>
-        &copy; 2026 Study Groups Platform. All rights reserved.
+        <p>&copy; 2026 Study Groups Platform</p>
     </footer>
-
-    <script>
-    async function askAI() {
-        const input = document.getElementById('ai-prompt-input').value;
-        const outputBox = document.getElementById('ai-response-box');
-        const outputText = document.getElementById('ai-output-text');
-
-        if (!input.trim()) return;
-
-        outputText.textContent = "Thinking...";
-        outputBox.style.display = "block";
-
-        try {
-            const res = await fetch('/groups/api/ai-help', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ prompt: input })
-            });
-            const data = await res.json();
-            outputText.textContent = data.response;
-        } catch (err) {
-            outputText.textContent = "Error connecting to AI service.";
-        }
-    }
-    </script>
 </body>
 </html>

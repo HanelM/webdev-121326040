@@ -1,41 +1,15 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register - Study Groups</title>
-    <link rel="stylesheet" href="/style.css">
-    <style>
-        body { height: 100vh; display: flex; justify-content: center; align-items: center; }
-        .card { max-width: 400px; width: 100%; margin: auto; }
-    </style>
-</head>
-<body>
-    <div class="card">
-        <h1>Register</h1>
-        <% if (typeof error !== 'undefined' && error) { %>
-            <div style="color: var(--danger-color); background: #fff5f5; padding: 0.75rem; border-radius: var(--radius); border: 1px solid var(--danger-color); margin-bottom: 1rem; font-size: 0.9rem;">
-                <%= error %>
-            </div>
-        <% } %>
-        <form action="/register" method="POST">
-            <div style="margin-bottom: 1rem;">
-                <label for="name">Full Name</label>
-                <input type="text" id="name" name="name" required>
-            </div>
-            <div style="margin-bottom: 1rem;">
-                <label for="email">Email</label>
-                <input type="email" id="email" name="email" required>
-            </div>
-            <div style="margin-bottom: 1.25rem;">
-                <label for="password">Password</label>
-                <input type="password" id="password" name="password" required>
-            </div>
-            <button type="submit" style="width: 100%;">Sign Up</button>
-        </form>
-        <div class="footer" style="margin-top: 1.5rem; text-align: center; font-size: 0.9rem; color: var(--text-muted);">
-            Already have an account? <a href="/login" style="color: var(--primary-color);">Login here</a>
-        </div>
-    </div>
-</body>
-</html>git add .
+<div class="card" style="max-width: 450px; margin: 3rem auto;">
+    <h2>Create Account</h2>
+    <form action="/register" method="POST">
+        <label for="username">Username:</label>
+        <input type="text" id="username" name="username" required>
+        
+        <label for="password">Password:</label>
+        <input type="password" id="password" name="password" required>
+        
+        <button type="submit" style="width: 100%;">Register</button>
+    </form>
+    <p style="margin-top: 1rem; text-align: center; color: var(--text-muted);">
+        Already have an account? <a href="/login" style="color: var(--primary-color); font-weight: 600;">Sign in here</a>
+    </p>
+</div>
