@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const GroupService = require('../services/groupService');
+const ModelService = require('../services/modelService');
 
 // Middleware to check if user is authenticated
 function requireAuth(req, res, next) {
@@ -105,6 +106,17 @@ router.post('/:id/meetings', async (req, res) => {
             user: req.session.user,
             error: error.message
         });
+    }
+});
+
+// AI Study Assistant Endpoint
+router.post('/api/ai-help', async (req, res) => {
+    try {
+        const { prompt } = req.body;
+        const aiResponse = await ModelService.generateResponse(prompt || "Give me a study group suggestion.");
+        res.json({ response: aiResponse });
+    } catch (error) {
+        res.status(500).json({ response: "AI service is currently unavailable." });
     }
 });
 
