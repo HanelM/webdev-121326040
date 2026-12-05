@@ -7,73 +7,32 @@
     <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-    <header>
-        <div style="display: flex; align-items: center; gap: 1rem;">
-            <h1 style="margin:0; font-size: 1.25rem;">Study Groups Platform</h1>
+    <header class="top-nav">
+        <a href="/groups" class="nav-brand">
+            🎓 StudyGroups
+        </a>
+        <div class="nav-search">
+            <span>🔍</span>
+            <input type="text" placeholder="Search groups, games...">
         </div>
-
-        <div style="display: flex; align-items: center; gap: 1.5rem;">
-            <% if (typeof user !== 'undefined' && user) { %>
-                <span style="font-size: 0.875rem; color: var(--text-muted);">
-                    Welcome, <strong><%= user.name %> <%= user.surname || '' %></strong> (<%= user.email %>)
+        <% if (typeof user !== 'undefined' && user) { %>
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <span style="font-size: 0.85rem; color: var(--text-muted);">
+                    <strong><%= user.name %> <%= user.surname || '' %></strong>
                 </span>
-            <% } %>
-            <nav style="margin:0; border:none; box-shadow:none; padding:0; background:transparent; display: flex; align-items: center; gap: 1rem;">
-                <a href="/groups" style="color: var(--primary-color); text-decoration: none; font-weight: 600;">Dashboard</a>
-                <a href="/groups/new" style="color: var(--primary-color); text-decoration: none; font-weight: 600;">Create Group</a>
-                <a href="/groups/meetings/new" style="color: var(--primary-color); text-decoration: none; font-weight: 600;">Add Meeting</a>
-                <form action="/logout" method="POST" style="margin:0; display:inline;">
-                    <button type="submit" style="background-color: var(--danger-color); color: white; border: none; padding: 0.4rem 0.8rem; border-radius: var(--radius); cursor: pointer; font-weight: 600; font-size: 0.875rem;">Sign Out</button>
+                <form action="/logout" method="POST" style="margin:0;">
+                    <button type="submit" class="logout-btn">🚪 Logout</button>
                 </form>
-            </nav>
-        </div>
+            </div>
+        <% } %>
     </header>
+
     <main>
         <%- body %>
-
-        <!-- Visible AI Assistant Widget -->
-        <div class="card" style="margin-top: 2rem; border-color: var(--accent-green);">
-            <h3 style="color: var(--primary-color);">🤖 AI Study Assistant</h3>
-            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">Ask the AI assistant for study group suggestions, meeting ideas, or topics.</p>
-
-            <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
-                <input type="text" id="ai-prompt-input" placeholder="e.g., Suggest a study topic for Node.js..." style="margin-bottom: 0;" />
-                <button type="button" id="ai-ask-btn" class="btn" onclick="askAI()">Ask AI</button>
-            </div>
-
-            <div id="ai-response-box" style="background: var(--bg-light); padding: 1rem; border-radius: var(--radius); border: 1px solid var(--border-color); display: none;">
-                <strong>AI Recommendation:</strong>
-                <p id="ai-output-text" style="margin-top: 0.5rem; color: var(--text-main);"></p>
-            </div>
-        </div>
     </main>
-    <footer style="text-align: center; margin-top: 3rem; color: var(--text-muted); font-size: 0.875rem;">
+
+    <footer style="text-align: center; margin-top: 3rem; color: var(--text-muted); font-size: 0.8rem;">
         &copy; 2026 Study Groups Platform. All rights reserved.
     </footer>
-
-    <script>
-    async function askAI() {
-        const input = document.getElementById('ai-prompt-input').value;
-        const outputBox = document.getElementById('ai-response-box');
-        const outputText = document.getElementById('ai-output-text');
-
-        if (!input.trim()) return;
-
-        outputText.textContent = "Thinking...";
-        outputBox.style.display = "block";
-
-        try {
-            const res = await fetch('/groups/api/ai-help', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ prompt: input })
-            });
-            const data = await res.json();
-            outputText.textContent = data.response;
-        } catch (err) {
-            outputText.textContent = "Error connecting to AI service.";
-        }
-    }
-    </script>
 </body>
 </html>
