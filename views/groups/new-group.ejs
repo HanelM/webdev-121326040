@@ -6,7 +6,7 @@
     <title>Create New Group - Study Groups Platform</title>
     <link rel="stylesheet" href="/style.css">
     <style>
-        .form-shell { max-width: 680px; margin: 0 auto; }
+        .form-shell { max-width: 680px; margin: 2rem auto; }
         .form-group { margin-bottom: 1rem; }
         .form-group label { display: block; font-weight: 600; margin-bottom: 0.4rem; color: var(--primary-color); font-size: 0.9rem; }
         .form-group input, .form-group textarea {
@@ -19,19 +19,6 @@
     </style>
 </head>
 <body>
-    <header class="top-nav">
-        <a href="/groups" class="nav-brand">🎓 StudyGroups</a>
-        <% if (typeof user !== 'undefined' && user) { %>
-            <div class="user-info-area">
-                <span>👤 <strong><%= user.name %> <%= user.surname || '' %></strong></span>
-                <span>✉️ <%= user.email %></span>
-                <form action="/logout" method="POST" style="margin:0;">
-                    <button type="submit" class="logout-btn">Logout</button>
-                </form>
-            </div>
-        <% } %>
-    </header>
-
     <main class="form-shell">
         <div class="welcome-banner" style="padding: 1.35rem 1.75rem;">
             <h2>➕ Create a New Study Group</h2>

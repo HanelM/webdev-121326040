@@ -5,13 +5,36 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>All Groups - Study Groups Platform</title>
     <link rel="stylesheet" href="/style.css">
+    <style>
+        .local-search-box {
+            position: relative;
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+        }
+        .local-search-box span {
+            position: absolute;
+            left: 0.85rem;
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+        .local-search-box input {
+            width: 100%;
+            padding: 0.65rem 1rem 0.65rem 2.35rem;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            background: var(--surface-white);
+            font-size: 0.9rem;
+            margin-bottom: 0;
+        }
+    </style>
 </head>
 <body>
     <header class="top-nav">
         <a href="/groups" class="nav-brand">🎓 StudyGroups</a>
         <div class="nav-search">
-            <span class="search-icon">🔍</span>
-            <input type="text" id="global-search" placeholder="Search" onkeyup="filterAllGroups()">
+            <span class="search-icon" style="position:absolute; left:0.65rem;">🔍</span>
+            <input type="text" id="global-search" placeholder="Search" onkeyup="filterAllGroups()" style="padding-left:2.2rem;">
         </div>
         <% if (typeof user !== 'undefined' && user) { %>
             <div class="user-info-area">
@@ -36,6 +59,12 @@
             </div>
         </div>
 
+        <!-- Dedicated Search Bar on All Groups Page -->
+        <div class="local-search-box">
+            <span>🔍</span>
+            <input type="text" id="groups-page-search" placeholder="Search all groups by name or description..." onkeyup="filterAllGroups()">
+        </div>
+
         <!-- Top: Joined Groups -->
         <div class="card">
             <div class="section-header">
@@ -54,7 +83,7 @@
                         </div>
                         <div style="display: flex; gap: 0.5rem; align-items: center;">
                             <span class="badge-active">Joined</span>
-                            <a href="/groups/<%= group.id %>" class="btn btn-outline" style="padding: 0.3rem 0.65rem; font-size: 0.78rem;">Open →</a>
+                            <a href="/groups/<%= group.id %>" class="btn" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">Open →</a>
                         </div>
                     </div>
                 <% }) %>
@@ -76,9 +105,12 @@
                             <strong>🌐 <%= group.name %></strong>
                             <p style="font-size: 0.85rem; color: var(--text-muted);"><%= group.description %></p>
                         </div>
-                        <form action="/groups/<%= group.id %>/join" method="POST" style="margin:0;">
-                            <button type="submit" class="btn" style="padding: 0.35rem 0.8rem; font-size: 0.8rem;">Join Group</button>
-                        </form>
+                        <div style="display: flex; gap: 0.5rem; align-items: center;">
+                            <a href="/groups/<%= group.id %>" class="btn btn-outline" style="padding: 0.35rem 0.7rem; font-size: 0.8rem;">Open →</a>
+                            <form action="/groups/<%= group.id %>/join" method="POST" style="margin:0;">
+                                <button type="submit" class="btn" style="padding: 0.35rem 0.8rem; font-size: 0.8rem;">Join Group</button>
+                            </form>
+                        </div>
                     </div>
                 <% }) %>
             <% } %>
@@ -87,7 +119,9 @@
 
     <script>
     function filterAllGroups() {
-        const query = document.getElementById('global-search').value.toLowerCase();
+        const q1 = (document.getElementById('groups-page-search')?.value || '').toLowerCase();
+        const q2 = (document.getElementById('global-search')?.value || '').toLowerCase();
+        const query = q1 || q2;
         document.querySelectorAll('.group-filter-item').forEach(el => {
             el.style.display = el.textContent.toLowerCase().includes(query) ? 'flex' : 'none';
         });

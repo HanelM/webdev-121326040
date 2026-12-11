@@ -3,15 +3,33 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><%= group.name %> - Details</title>
+    <title><%= group.name %> - Study Group Details</title>
     <link rel="stylesheet" href="/style.css">
+    <style>
+        .status-badge {
+            padding: 0.25rem 0.7rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .status-upcoming {
+            background-color: #d8f3dc;
+            color: #1b4332;
+        }
+        .status-passed {
+            background-color: #e9ecef;
+            color: #6c757d;
+        }
+    </style>
 </head>
 <body>
     <header class="top-nav">
         <a href="/groups" class="nav-brand">🎓 StudyGroups</a>
         <% if (typeof user !== 'undefined' && user) { %>
-            <div class="user-meta-header">
+            <div class="user-info-area">
                 <span>👤 <strong><%= user.name %> <%= user.surname || '' %></strong></span>
+                <span>✉️ <%= user.email %></span>
                 <form action="/logout" method="POST" style="margin:0;">
                     <button type="submit" class="logout-btn">Logout</button>
                 </form>
@@ -20,49 +38,98 @@
     </header>
 
     <main>
-        <div class="card" style="margin-bottom: 1.5rem;">
-            <div style="display: flex; justify-content: space-between; align-items: start;">
-                <div>
-                    <h1 style="color: var(--primary-color); font-size: 1.5rem; margin-bottom: 0.5rem;"><%= group.name %></h1>
-                    <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1rem;"><%= group.description %></p>
-                    <span class="badge-active">Max Members: <%= group.max_members || 10 %></span>
+        <% if (typeof error !== 'undefined' && error) { %>
+            <div class="error-banner"><%= error %></div>
+        <% } %>
+
+        <!-- Group Overview Card -->
+        <div class="welcome-banner" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap;">
+            <div>
+                <h2>📚 <%= group.name %></h2>
+                <p style="margin-bottom: 0.75rem;"><%= group.description %></p>
+                <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+                    <span class="badge-active">👥 <%= (group.members && group.members.length) || 0 %> / <%= group.max_members || 10 %> Members</span>
+                    <span class="badge-active">📅 <%= (group.meetings && group.meetings.length) || 0 %> Total Meetings</span>
                 </div>
-                <a href="/groups" class="btn btn-outline">← Back to Dashboard</a>
+            </div>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                <a href="/groups/meetings/new" class="btn">+ Schedule Meeting</a>
+                <a href="/groups/all" class="btn btn-outline">All Groups</a>
+                <a href="/groups" class="btn btn-outline">← Dashboard</a>
             </div>
         </div>
 
         <div class="dashboard-grid">
+            <!-- Left Column: All Meetings with Future vs. Passed status -->
             <div>
                 <div class="card">
-                    <h3 style="color: var(--primary-color); font-size: 1.1rem; margin-bottom: 1rem;">📅 Scheduled Meetings for this Group</h3>
+                    <div class="section-header">
+                        <h3>📅 Group Meetings</h3>
+                    </div>
+
                     <% if (!group.meetings || group.meetings.length === 0) { %>
-                        <p style="color: var(--text-muted); font-size: 0.85rem; font-style: italic;">No meetings scheduled for this group yet.</p>
+                        <p style="color: var(--text-muted); font-size: 0.9rem; font-style: italic;">No meetings have been scheduled for this group yet.</p>
                     <% } else { %>
-                        <% group.meetings.forEach(m => { %>
-                            <div class="list-item" style="border-left: 4px solid var(--accent-green); padding-left: 0.75rem;">
+                        <% const now = new Date(); %>
+                        <% group.meetings.forEach(meeting => { %>
+                            <% const startDate = new Date(meeting.start_time); %>
+                            <% const endDate = meeting.end_time ? new Date(meeting.end_time) : startDate; %>
+                            <% const isPassed = endDate < now; %>
+
+                            <div class="list-item" style="border-left: 4px solid <%= isPassed ? '#adb5bd' : 'var(--accent-green)' %>; padding-left: 0.75rem; opacity: <%= isPassed ? '0.78' : '1' %>;">
                                 <div>
-                                    <strong><%= m.title %></strong>
-                                    <p style="font-size: 0.8rem; color: var(--text-muted);">🕒 <%= new Date(m.start_time).toLocaleString() }} @ <%= m.location %></p>
+                                    <strong><%= isPassed ? '✔️' : '⏰' %> <%= meeting.title %></strong>
+                                    <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0.2rem;">
+                                        🕒 Start: <%= startDate.toLocaleString() %>
+                                        <% if (meeting.end_time) { %>
+                                            • End: <%= endDate.toLocaleString() %>
+                                        <% } %>
+                                    </p>
+                                    <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0.15rem;">
+                                        📍 <%= meeting.location %>
+                                    </p>
                                 </div>
+                                <span class="status-badge <%= isPassed ? 'status-passed' : 'status-upcoming' %>">
+                                    <%= isPassed ? 'Passed' : 'Upcoming (Future)' %>
+                                </span>
                             </div>
                         <% }) %>
                     <% } %>
                 </div>
             </div>
 
+            <!-- Right Column: Members & Membership Action -->
             <div>
                 <div class="card">
-                    <h3 style="color: var(--primary-color); font-size: 1.1rem; margin-bottom: 1rem;">👥 Group Members</h3>
+                    <div class="section-header">
+                        <h3>👥 Members</h3>
+                    </div>
+
                     <% if (!group.members || group.members.length === 0) { %>
                         <p style="color: var(--text-muted); font-size: 0.85rem; font-style: italic;">No members listed.</p>
                     <% } else { %>
                         <% group.members.forEach(member => { %>
                             <div class="list-item">
-                                <span>👤 <%= member.name %></span>
-                                <span style="font-size: 0.75rem; color: var(--text-muted);"><%= member.email %></span>
+                                <div>
+                                    <strong>👤 <%= member.name %></strong>
+                                    <p style="font-size: 0.78rem; color: var(--text-muted);">✉️ <%= member.email %></p>
+                                </div>
                             </div>
                         <% }) %>
                     <% } %>
+
+                    <div style="margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--border-color);">
+                        <% const isMember = group.isMember || (group.members && user && group.members.some(m => m.id === user.id)); %>
+                        <% if (isMember) { %>
+                            <form action="/groups/<%= group.id %>/leave" method="POST" style="margin:0;">
+                                <button type="submit" class="logout-btn" style="width: 100%;">Leave Group</button>
+                            </form>
+                        <% } else { %>
+                            <form action="/groups/<%= group.id %>/join" method="POST" style="margin:0;">
+                                <button type="submit" class="btn" style="width: 100%; justify-content: center;">Join This Group</button>
+                            </form>
+                        <% } %>
+                    </div>
                 </div>
             </div>
         </div>
