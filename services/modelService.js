@@ -14,7 +14,8 @@ const ModelService = {
     async generateResponse(prompt, timeoutMs = TIMEOUT_MS) {
         const geminiKey = process.env.GEMINI_API_KEY;
         const openaiKey = process.env.OPENAI_API_KEY;
-        const geminiModel = (process.env.MODEL_NAME || 'gemini-2.5-flash').trim();
+        const rawModel = (process.env.MODEL_NAME || 'gemini-3.5-flash-lite').trim();
+        const geminiModel = rawModel.replace(/^models\//, '');
 
         if (!geminiKey && !openaiKey) {
             return buildFallbackResponse(prompt);
