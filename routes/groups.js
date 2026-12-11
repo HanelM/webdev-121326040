@@ -15,6 +15,33 @@ function requireAuth(req, res, next) {
     next();
 }
 
+async function buildUserProjectContext(userId) {
+    const dashboardData = await GroupService.listUserDashboard(userId);
+    const allMeetings =
+        typeof GroupRepository.listAllMeetingsByUser === 'function'
+            ? await GroupRepository.listAllMeetingsByUser(userId)
+            : (dashboardData.upcomingMeetings || []);
+
+    const created = (dashboardData.createdGroups || []).map(
+        (g) => `- Created Group: ${g.name}${g.description ? ` (${g.description})` : ''}`
+    );
+    const joined = (dashboardData.joinedGroups || []).map(
+        (g) => `- Joined Group: ${g.name}${g.description ? ` (${g.description})` : ''}`
+    );
+    const meetings = (allMeetings || []).map((m) => {
+        const when = m.start_time ? new Date(m.start_time).toISOString() : 'time not set';
+        const loc = m.location || 'location not set';
+        const grp = m.group_name || `group #${m.group_id}`;
+        return `- Meeting: ${m.title} in ${grp} at ${when} (${loc})`;
+    });
+
+    return [
+        created.length ? `Created Groups:\n${created.join('\n')}` : 'Created Groups: none',
+        joined.length ? `Joined Groups:\n${joined.join('\n')}` : 'Joined Groups: none',
+        meetings.length ? `Meetings:\n${meetings.join('\n')}` : 'Meetings: none'
+    ].join('\n\n');
+}
+
 router.use(requireAuth);
 
 // Dashboard view
@@ -191,12 +218,26 @@ router.post('/:id/meetings', async (req, res) => {
 // AI Study Assistant Endpoint
 router.post('/api/ai-help', async (req, res) => {
     try {
-        const { prompt } = req.body;
-        const aiResponse = await ModelService.generateResponse(prompt || "Give me a study group suggestion.");
-        res.json({ response: aiResponse });
+        const { prompt, scope } = req.body || {};
+        const normalizedScope = scope === 'all' ? 'all' : 'project';
+        const cleanPrompt =
+            typeof prompt === 'string' && prompt.trim()
+                ? prompt.trim()
+                : normalizedScope === 'project'
+                  ? 'Summarize my groups and upcoming meetings.'
+                  : 'Give me a study group suggestion.';
+
+        const projectContext =
+            normalizedScope === 'project' ? await buildUserProjectContext(req.session.user.id) : '';
+
+        const aiResponse = await ModelService.generateResponse(cleanPrompt, {
+            scope: normalizedScope,
+            projectContext
+        });
+        res.json({ response: aiResponse, scope: normalizedScope });
     } catch (error) {
         console.error('AI Study Assistant error:', error);
-        res.status(500).json({ response: "AI service is currently unavailable." });
+        res.status(500).json({ response: 'AI service is currently unavailable.' });
     }
 });
 

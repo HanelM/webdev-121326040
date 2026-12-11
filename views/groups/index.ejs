@@ -19,7 +19,7 @@
             --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
         }
 
-        * {
+        *, *::before, *::after {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
@@ -162,7 +162,7 @@
 
         .ai-header-line {
             display: flex;
-            align-items: baseline;
+            align-items: center;
             justify-content: space-between;
             gap: 0.75rem;
             margin-bottom: 0.55rem;
@@ -175,9 +175,9 @@
             margin: 0;
         }
 
-        .ai-header-line span {
-            color: var(--text-muted);
-            font-size: 0.78rem;
+        .ai-scope-group {
+            display: inline-flex;
+            gap: 0.35rem;
         }
 
         .stats-compact-card {
@@ -373,15 +373,18 @@
             <div class="card ai-compact-card">
                 <div class="ai-header-line">
                     <h3>✨ AI Study Assistant</h3>
-                    <span>Study tips, session ideas &amp; topics</span>
+                    <div class="ai-scope-group">
+                        <button type="button" id="ai-scope-project" class="btn" onclick="setAiScope('project')" style="padding: 0.25rem 0.65rem; font-size: 0.76rem;">My Project</button>
+                        <button type="button" id="ai-scope-all" class="btn btn-outline" onclick="setAiScope('all')" style="padding: 0.25rem 0.65rem; font-size: 0.76rem;">Everything</button>
+                    </div>
                 </div>
 
                 <div style="display: flex; gap: 0.45rem;">
-                    <input type="text" id="ai-prompt-input" placeholder="Ask for study ideas or topics..." style="margin-bottom: 0; font-size: 0.85rem;" />
+                    <input type="text" id="ai-prompt-input" placeholder="Ask about your groups/meetings or any topic..." style="margin-bottom: 0; font-size: 0.85rem;" />
                     <button type="button" id="ai-ask-btn" class="btn" onclick="askAI()" style="padding: 0.45rem 0.8rem; font-size: 0.85rem;">➤</button>
                 </div>
 
-                <div id="ai-response-box" style="background: var(--bg-light); padding: 0.55rem 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); display: none; font-size: 0.82rem; margin-top: 0.55rem;">
+                <div id="ai-response-box" style="background: var(--bg-light); padding: 0.55rem 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); display: none; font-size: 0.82rem; margin-top: 0.55rem; white-space: pre-line;">
                     <strong style="color: var(--primary-color);">AI Recommendation:</strong>
                     <span id="ai-output-text" style="color: var(--text-main);"></span>
                 </div>
@@ -513,6 +516,21 @@
     </footer>
 
     <script>
+    let currentAiScope = 'project';
+
+    function setAiScope(scope) {
+        currentAiScope = scope === 'all' ? 'all' : 'project';
+        const projectBtn = document.getElementById('ai-scope-project');
+        const allBtn = document.getElementById('ai-scope-all');
+        if (currentAiScope === 'project') {
+            projectBtn.className = 'btn';
+            allBtn.className = 'btn btn-outline';
+        } else {
+            projectBtn.className = 'btn btn-outline';
+            allBtn.className = 'btn';
+        }
+    }
+
     function filterContent() {
         const query = document.getElementById('global-search').value.toLowerCase();
         const items = document.querySelectorAll('.searchable-item');
@@ -523,25 +541,28 @@
     }
 
     async function askAI() {
-        const input = document.getElementById('ai-prompt-input').value;
+        const input = document.getElementById('ai-prompt-input');
         const outputBox = document.getElementById('ai-response-box');
         const outputText = document.getElementById('ai-output-text');
-
-        if (!input.trim()) return;
+        const btn = document.getElementById('ai-ask-btn');
+        const prompt = (input.value || '').trim();
 
         outputText.textContent = "Thinking...";
         outputBox.style.display = "block";
+        btn.disabled = true;
 
         try {
             const res = await fetch('/groups/api/ai-help', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ prompt: input })
+                body: JSON.stringify({ prompt, scope: currentAiScope })
             });
             const data = await res.json();
-            outputText.textContent = data.response;
+            outputText.textContent = data.response || "No response returned.";
         } catch (err) {
             outputText.textContent = "AI service is currently unavailable.";
+        } finally {
+            btn.disabled = false;
         }
     }
     </script>
