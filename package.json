@@ -7,7 +7,7 @@
     "doc": "docs"
   },
   "scripts": {
-    "start": "node index.js",
+    "start": "node --env-file=.env index.js",
     "test": "node --test test/*.test.js",
     "mcp": "node mcp-server/server.js",
     "coverage": "node --test --experimental-test-coverage --test-coverage-include='services/**' --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 && node --test --experimental-test-coverage --test-coverage-include='routes/**' --test-coverage-lines=80"

@@ -1,5 +1,8 @@
+
+
 const express = require('express');
 const session = require('express-session');
+const passport = require('passport');
 const path = require('path');
 const authRoutes = require('./routes/auth');
 const groupRoutes = require('./routes/groups');
@@ -25,8 +28,14 @@ app.use(session({
     secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
-    cookie: { secure: false } // Set to true if using HTTPS
+    cookie: {
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: process.env.NODE_ENV === 'production'
+    }
 }));
+
+app.use(passport.initialize());
 
 // View engine
 app.set('view engine', 'ejs');
@@ -54,8 +63,11 @@ app.use((req, res) => {
 // Centralized error handling middleware
 app.use((err, req, res, next) => {
     console.error(err);
+    if (err.type === 'entity.parse.failed') {
+        return res.status(400).send('Invalid JSON in request body');
+    }
     const status = err.status ?? 500;
-    res.status(status).send(status < 500 ? 'That request is not valid' : 'Something went wrong on our side');
+    return res.status(status).send(status < 500 ? 'That request is not valid' : 'Something went wrong on our side');
 });
 
 const PORT = process.env.PORT || 3000;
