@@ -5,6 +5,31 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Study Groups Platform</title>
     <link rel="stylesheet" href="/style.css">
+    <style>
+        header.top-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: nowrap;
+        }
+        .user-meta-header,
+        .user-info-area {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: nowrap;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .user-meta-header form,
+        .user-info-area form {
+            margin: 0;
+            display: inline-flex;
+            align-items: center;
+            flex-shrink: 0;
+        }
+    </style>
 </head>
 <body>
     <header class="top-nav">
@@ -14,7 +39,7 @@
             <div class="user-meta-header">
                 <span>👤 <strong><%= user.name %> <%= user.surname || '' %></strong></span>
                 <span>✉️ <%= user.email %></span>
-                <form action="/logout" method="POST" style="margin:0;">
+                <form action="/logout" method="POST">
                     <button type="submit" class="logout-btn">Logout</button>
                 </form>
             </div>

@@ -6,6 +6,27 @@
     <title><%= group.name %> - Study Group Details</title>
     <link rel="stylesheet" href="/style.css">
     <style>
+        header.top-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: nowrap;
+        }
+        .user-info-area {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: nowrap;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .user-info-area form {
+            margin: 0;
+            display: inline-flex;
+            align-items: center;
+            flex-shrink: 0;
+        }
         .status-badge {
             padding: 0.25rem 0.7rem;
             border-radius: 20px;
@@ -30,7 +51,7 @@
             <div class="user-info-area">
                 <span>👤 <strong><%= user.name %> <%= user.surname || '' %></strong></span>
                 <span>✉️ <%= user.email %></span>
-                <form action="/logout" method="POST" style="margin:0;">
+                <form action="/logout" method="POST">
                     <button type="submit" class="logout-btn">Logout</button>
                 </form>
             </div>
