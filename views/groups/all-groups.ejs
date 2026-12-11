@@ -32,10 +32,6 @@
 <body>
     <header class="top-nav">
         <a href="/groups" class="nav-brand">🎓 StudyGroups</a>
-        <div class="nav-search">
-            <span class="search-icon" style="position:absolute; left:0.65rem;">🔍</span>
-            <input type="text" id="global-search" placeholder="Search" onkeyup="filterAllGroups()" style="padding-left:2.2rem;">
-        </div>
         <% if (typeof user !== 'undefined' && user) { %>
             <div class="user-info-area">
                 <span>👤 <strong><%= user.name %> <%= user.surname || '' %></strong></span>
@@ -51,7 +47,7 @@
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.25rem; flex-wrap: wrap;">
             <div>
                 <h2 style="color: var(--primary-color); margin-bottom: 0.2rem;">🌐 All Study Groups</h2>
-                <p style="color: var(--text-muted); font-size: 0.9rem;">Your joined groups appear at the top, followed by new groups you can join.</p>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">Your joined groups appear at the top, followed by new groups you can explore and join.</p>
             </div>
             <div style="display: flex; gap: 0.5rem;">
                 <a href="/groups/new" class="btn">+ Create Group</a>
@@ -59,7 +55,7 @@
             </div>
         </div>
 
-        <!-- Dedicated Search Bar on All Groups Page -->
+        <!-- Single Dedicated Search Bar -->
         <div class="local-search-box">
             <span>🔍</span>
             <input type="text" id="groups-page-search" placeholder="Search all groups by name or description..." onkeyup="filterAllGroups()">
@@ -102,7 +98,7 @@
                 <% newGroups.forEach(group => { %>
                     <div class="list-item group-filter-item">
                         <div>
-                            <strong>🌐 <%= group.name %></strong>
+                            <strong>🌐 <a href="/groups/<%= group.id %>" style="color: var(--primary-color); text-decoration: none;"><%= group.name %></a></strong>
                             <p style="font-size: 0.85rem; color: var(--text-muted);"><%= group.description %></p>
                         </div>
                         <div style="display: flex; gap: 0.5rem; align-items: center;">
@@ -119,9 +115,7 @@
 
     <script>
     function filterAllGroups() {
-        const q1 = (document.getElementById('groups-page-search')?.value || '').toLowerCase();
-        const q2 = (document.getElementById('global-search')?.value || '').toLowerCase();
-        const query = q1 || q2;
+        const query = (document.getElementById('groups-page-search')?.value || '').toLowerCase();
         document.querySelectorAll('.group-filter-item').forEach(el => {
             el.style.display = el.textContent.toLowerCase().includes(query) ? 'flex' : 'none';
         });

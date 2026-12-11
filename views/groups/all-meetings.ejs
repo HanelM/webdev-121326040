@@ -17,26 +17,44 @@
         .local-search-box {
             position: relative;
             margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
         }
         .local-search-box span {
-            position: relative;
-            left: 1.5rem;
-            z-index: 2;
+            position: absolute;
+            left: 0.85rem;
             color: var(--text-muted);
+            pointer-events: none;
         }
         .local-search-box input {
-            padding-left: 2.1rem;
+            width: 100%;
+            padding: 0.65rem 1rem 0.65rem 2.35rem;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            background: var(--surface-white);
+            font-size: 0.9rem;
             margin-bottom: 0;
+        }
+        .status-badge {
+            padding: 0.25rem 0.7rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .status-upcoming {
+            background-color: #d8f3dc;
+            color: #1b4332;
+        }
+        .status-passed {
+            background-color: #e9ecef;
+            color: #6c757d;
         }
     </style>
 </head>
 <body>
     <header class="top-nav">
         <a href="/groups" class="nav-brand">🎓 StudyGroups</a>
-        <div class="nav-search">
-            <span class="search-icon">🔍</span>
-            <input type="text" id="global-search" placeholder="Search" onkeyup="filterMeetings()">
-        </div>
         <% if (typeof user !== 'undefined' && user) { %>
             <div class="user-info-area">
                 <span>👤 <strong><%= user.name %> <%= user.surname || '' %></strong></span>
@@ -52,7 +70,7 @@
         <div class="page-top">
             <div>
                 <h2 style="color: var(--primary-color); margin-bottom: 0.2rem;">📅 All My Meetings</h2>
-                <p style="color: var(--text-muted); font-size: 0.9rem;">Browse, search, and jump into every session across your groups.</p>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">All meetings you created or belong to across your joined groups, marked as upcoming or passed.</p>
             </div>
             <div style="display: flex; gap: 0.5rem;">
                 <a href="/groups/meetings/new" class="btn">+ Schedule Meeting</a>
@@ -63,22 +81,34 @@
         <div class="card">
             <div class="local-search-box">
                 <span>🔍</span>
-                <input type="text" id="meetings-search" placeholder="Search meetings by title, group, or location..." onkeyup="filterMeetings()">
+                <input type="text" id="meetings-search" placeholder="Search meetings by title, group, status, or location..." onkeyup="filterMeetings()">
             </div>
 
             <% if (typeof meetings === 'undefined' || !Array.isArray(meetings) || meetings.length === 0) { %>
                 <p style="color: var(--text-muted); font-style: italic; padding: 1rem 0;">No meetings found.</p>
             <% } else { %>
+                <% const now = new Date(); %>
                 <% meetings.forEach(meeting => { %>
-                    <div class="list-item meeting-item" style="border-left: 4px solid var(--accent-green); padding-left: 0.75rem;">
+                    <% const startDate = new Date(meeting.start_time); %>
+                    <% const endDate = meeting.end_time ? new Date(meeting.end_time) : startDate; %>
+                    <% const isPassed = endDate < now; %>
+
+                    <div class="list-item meeting-item" style="border-left: 4px solid <%= isPassed ? '#adb5bd' : 'var(--accent-green)' %>; padding-left: 0.75rem; opacity: <%= isPassed ? '0.82' : '1' %>;">
                         <div>
-                            <strong>⏰ <%= meeting.title %></strong>
-                            <span style="font-size: 0.85rem; color: var(--text-muted);">(<%= meeting.group_name %>)</span>
+                            <strong><%= isPassed ? '✔️' : '⏰' %> <%= meeting.title %></strong>
+                            <span style="font-size: 0.85rem; color: var(--text-muted);">
+                                — Group: <a href="/groups/<%= meeting.group_id %>" style="color: var(--primary-color); font-weight: 700; text-decoration: none;"><%= meeting.group_name %></a>
+                            </span>
                             <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.2rem;">
-                                🕒 <%= new Date(meeting.start_time).toLocaleString() %> @ <%= meeting.location %>
+                                🕒 <%= startDate.toLocaleString() %> @ <%= meeting.location %>
                             </p>
                         </div>
-                        <a href="/groups/<%= meeting.group_id %>" class="btn" style="padding: 0.35rem 0.7rem; font-size: 0.8rem;">View Group →</a>
+                        <div style="display: flex; align-items: center; gap: 0.6rem;">
+                            <span class="status-badge <%= isPassed ? 'status-passed' : 'status-upcoming' %>">
+                                <%= isPassed ? 'Passed' : 'Upcoming (Future)' %>
+                            </span>
+                            <a href="/groups/<%= meeting.group_id %>" class="btn btn-outline" style="padding: 0.3rem 0.65rem; font-size: 0.78rem;">View Group →</a>
+                        </div>
                     </div>
                 <% }) %>
             <% } %>
@@ -87,9 +117,7 @@
 
     <script>
     function filterMeetings() {
-        const q1 = (document.getElementById('meetings-search')?.value || '').toLowerCase();
-        const q2 = (document.getElementById('global-search')?.value || '').toLowerCase();
-        const query = q1 || q2;
+        const query = (document.getElementById('meetings-search')?.value || '').toLowerCase();
         document.querySelectorAll('.meeting-item').forEach(el => {
             el.style.display = el.textContent.toLowerCase().includes(query) ? 'flex' : 'none';
         });

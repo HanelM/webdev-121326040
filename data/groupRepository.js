@@ -27,105 +27,143 @@ class GroupRepository {
     static async findById(id) {
         if (this.isPostgres()) {
             const result = await db.query('SELECT * FROM groups WHERE id = $1', [id]);
-            return result.rows[0];
+            return result.rows[0] || null;
         } else {
-            return db.prepare('SELECT * FROM groups WHERE id = ?').get(id);
+            return db.prepare('SELECT * FROM groups WHERE id = ?').get(id) || null;
         }
     }
 
     static async listAll() {
         if (this.isPostgres()) {
-            const result = await db.query('SELECT * FROM groups');
-            return result.rows;
+            const result = await db.query('SELECT * FROM groups ORDER BY id DESC');
+            return result.rows || [];
         } else {
-            return db.prepare('SELECT * FROM groups').all();
+            return db.prepare('SELECT * FROM groups ORDER BY id DESC').all() || [];
         }
     }
 
     static async listJoinedByUser(userId) {
         if (this.isPostgres()) {
             const result = await db.query(`
-                SELECT g.* FROM groups g
-                JOIN memberships m ON g.id = m.group_id
-                WHERE m.user_id = $1
+                SELECT DISTINCT g.*
+                FROM groups g
+                LEFT JOIN memberships m ON g.id = m.group_id
+                WHERE m.user_id = $1 OR g.owner_id = $1
+                ORDER BY g.id DESC
             `, [userId]);
-            return result.rows;
+            return result.rows || [];
         } else {
             return db.prepare(`
-                SELECT g.* FROM groups g
-                JOIN memberships m ON g.id = m.group_id
-                WHERE m.user_id = ?
-            `).all(userId);
+                SELECT DISTINCT g.*
+                FROM groups g
+                LEFT JOIN memberships m ON g.id = m.group_id
+                WHERE m.user_id = ? OR g.owner_id = ?
+                ORDER BY g.id DESC
+            `).all(userId, userId) || [];
         }
     }
 
     static async listNotJoinedByUser(userId) {
         if (this.isPostgres()) {
             const result = await db.query(`
-                SELECT * FROM groups
-                WHERE id NOT IN (SELECT group_id FROM memberships WHERE user_id = $1)
+                SELECT g.*
+                FROM groups g
+                WHERE g.owner_id <> $1
+                  AND NOT EXISTS (
+                      SELECT 1 FROM memberships m
+                      WHERE m.group_id = g.id AND m.user_id = $1
+                  )
+                ORDER BY g.id DESC
             `, [userId]);
-            return result.rows;
+            return result.rows || [];
         } else {
             return db.prepare(`
-                SELECT * FROM groups
-                WHERE id NOT IN (SELECT group_id FROM memberships WHERE user_id = ?)
-            `).all(userId);
+                SELECT g.*
+                FROM groups g
+                WHERE g.owner_id <> ?
+                  AND NOT EXISTS (
+                      SELECT 1 FROM memberships m
+                      WHERE m.group_id = g.id AND m.user_id = ?
+                  )
+                ORDER BY g.id DESC
+            `).all(userId, userId) || [];
         }
     }
 
     // --- Memberships ---
     static async addMember(userId, groupId) {
         if (this.isPostgres()) {
-            return await db.query('INSERT INTO memberships (user_id, group_id) VALUES ($1, $2)', [userId, groupId]);
+            return await db.query(
+                'INSERT INTO memberships (user_id, group_id) VALUES ($1, $2) ON CONFLICT DO NOTHING',
+                [userId, groupId]
+            );
         } else {
-            const stmt = db.prepare('INSERT INTO memberships (user_id, group_id) VALUES (?, ?)');
+            const stmt = db.prepare(
+                'INSERT OR IGNORE INTO memberships (user_id, group_id) VALUES (?, ?)'
+            );
             return stmt.run(userId, groupId);
         }
     }
 
     static async removeMember(userId, groupId) {
         if (this.isPostgres()) {
-            return await db.query('DELETE FROM memberships WHERE user_id = $1 AND group_id = $2', [userId, groupId]);
+            return await db.query(
+                'DELETE FROM memberships WHERE user_id = $1 AND group_id = $2',
+                [userId, groupId]
+            );
         } else {
-            const stmt = db.prepare('DELETE FROM memberships WHERE user_id = ? AND group_id = ?');
+            const stmt = db.prepare(
+                'DELETE FROM memberships WHERE user_id = ? AND group_id = ?'
+            );
             return stmt.run(userId, groupId);
         }
     }
 
     static async countMembers(groupId) {
         if (this.isPostgres()) {
-            const result = await db.query('SELECT COUNT(*) as count FROM memberships WHERE group_id = $1', [groupId]);
-            return parseInt(result.rows[0].count, 10);
+            const result = await db.query(
+                'SELECT COUNT(*) AS count FROM memberships WHERE group_id = $1',
+                [groupId]
+            );
+            return parseInt(result.rows[0]?.count, 10) || 0;
         } else {
-            const row = db.prepare('SELECT COUNT(*) as count FROM memberships WHERE group_id = ?').get(groupId);
-            return row ? row.count : 0;
+            const row = db.prepare(
+                'SELECT COUNT(*) AS count FROM memberships WHERE group_id = ?'
+            ).get(groupId);
+            return row ? parseInt(row.count, 10) : 0;
         }
     }
 
     static async getMembership(userId, groupId) {
         if (this.isPostgres()) {
-            const result = await db.query('SELECT * FROM memberships WHERE user_id = $1 AND group_id = $2', [userId, groupId]);
-            return result.rows[0];
+            const result = await db.query(
+                'SELECT * FROM memberships WHERE user_id = $1 AND group_id = $2',
+                [userId, groupId]
+            );
+            return result.rows[0] || null;
         } else {
-            return db.prepare('SELECT * FROM memberships WHERE user_id = ? AND group_id = ?').get(userId, groupId);
+            return db.prepare(
+                'SELECT * FROM memberships WHERE user_id = ? AND group_id = ?'
+            ).get(userId, groupId) || null;
         }
     }
 
     static async listMembers(groupId) {
         if (this.isPostgres()) {
             const result = await db.query(`
-                SELECT u.id, u.name, u.email FROM users u
+                SELECT u.id, u.name, u.email
+                FROM users u
                 JOIN memberships m ON u.id = m.user_id
                 WHERE m.group_id = $1
             `, [groupId]);
-            return result.rows;
+            return result.rows || [];
         } else {
             return db.prepare(`
-                SELECT u.id, u.name, u.email FROM users u
+                SELECT u.id, u.name, u.email
+                FROM users u
                 JOIN memberships m ON u.id = m.user_id
                 WHERE m.group_id = ?
-            `).all(groupId);
+            `).all(groupId) || [];
         }
     }
 
@@ -134,7 +172,8 @@ class GroupRepository {
         if (this.isPostgres()) {
             const result = await db.query(`
                 INSERT INTO meetings (group_id, title, start_time, end_time, location)
-                VALUES ($1, $2, $3, $4, $5) RETURNING id
+                VALUES ($1, $2, $3, $4, $5)
+                RETURNING id
             `, [groupId, title, startTime, endTime, location]);
             return result.rows[0].id;
         } else {
@@ -148,40 +187,44 @@ class GroupRepository {
     }
 
     static async listMeetingsByGroup(groupId) {
-    if (this.isPostgres()) {
-        const result = await db.query(`
-            SELECT * FROM meetings
-            WHERE group_id = $1
-            ORDER BY start_time ASC
-        `, [groupId]);
-        return result.rows || [];
-    } else {
-        const rows = db.prepare(`
-            SELECT * FROM meetings
-            WHERE group_id = ?
-            ORDER BY start_time ASC
-        `).all(groupId);
-        return rows || [];
+        if (this.isPostgres()) {
+            const result = await db.query(`
+                SELECT *
+                FROM meetings
+                WHERE group_id = $1
+                ORDER BY start_time ASC
+            `, [groupId]);
+            return result.rows || [];
+        } else {
+            return db.prepare(`
+                SELECT *
+                FROM meetings
+                WHERE group_id = ?
+                ORDER BY start_time ASC
+            `).all(groupId) || [];
+        }
     }
-}
 
     static async findOverlappingMeeting(groupId, startTime, endTime) {
         if (this.isPostgres()) {
             const result = await db.query(`
-                SELECT * FROM meetings
+                SELECT *
+                FROM meetings
                 WHERE group_id = $1
-                AND start_time < $3 AND end_time > $2
+                  AND start_time < $3
+                  AND end_time > $2
                 LIMIT 1
             `, [groupId, startTime, endTime]);
-            return result.rows[0];
+            return result.rows[0] || null;
         } else {
-            // FIX: Pass endTime as 2nd arg and startTime as 3rd arg for SQLite
             return db.prepare(`
-                SELECT * FROM meetings
+                SELECT *
+                FROM meetings
                 WHERE group_id = ?
-                AND start_time < ? AND end_time > ?
+                  AND start_time < ?
+                  AND end_time > ?
                 LIMIT 1
-            `).get(groupId, endTime, startTime);
+            `).get(groupId, endTime, startTime) || null;
         }
     }
 
@@ -189,21 +232,48 @@ class GroupRepository {
         const now = new Date().toISOString();
         if (this.isPostgres()) {
             const result = await db.query(`
-                SELECT m.*, g.name as group_name FROM meetings m
+                SELECT DISTINCT m.*, g.name AS group_name
+                FROM meetings m
                 JOIN groups g ON m.group_id = g.id
-                JOIN memberships ms ON g.id = ms.group_id
-                WHERE ms.user_id = $1 AND m.start_time >= $2
+                LEFT JOIN memberships ms ON g.id = ms.group_id
+                WHERE (ms.user_id = $1 OR g.owner_id = $1)
+                  AND m.start_time >= $2
                 ORDER BY m.start_time ASC
             `, [userId, now]);
-            return result.rows;
+            return result.rows || [];
         } else {
             return db.prepare(`
-                SELECT m.*, g.name as group_name FROM meetings m
+                SELECT DISTINCT m.*, g.name AS group_name
+                FROM meetings m
                 JOIN groups g ON m.group_id = g.id
-                JOIN memberships ms ON g.id = ms.group_id
-                WHERE ms.user_id = ? AND m.start_time >= ?
+                LEFT JOIN memberships ms ON g.id = ms.group_id
+                WHERE (ms.user_id = ? OR g.owner_id = ?)
+                  AND m.start_time >= ?
                 ORDER BY m.start_time ASC
-            `).all(userId, now);
+            `).all(userId, userId, now) || [];
+        }
+    }
+
+    static async listAllMeetingsByUser(userId) {
+        if (this.isPostgres()) {
+            const result = await db.query(`
+                SELECT DISTINCT m.*, g.name AS group_name
+                FROM meetings m
+                JOIN groups g ON m.group_id = g.id
+                LEFT JOIN memberships ms ON g.id = ms.group_id
+                WHERE ms.user_id = $1 OR g.owner_id = $1
+                ORDER BY m.start_time DESC
+            `, [userId]);
+            return result.rows || [];
+        } else {
+            return db.prepare(`
+                SELECT DISTINCT m.*, g.name AS group_name
+                FROM meetings m
+                JOIN groups g ON m.group_id = g.id
+                LEFT JOIN memberships ms ON g.id = ms.group_id
+                WHERE ms.user_id = ? OR g.owner_id = ?
+                ORDER BY m.start_time DESC
+            `).all(userId, userId) || [];
         }
     }
 }

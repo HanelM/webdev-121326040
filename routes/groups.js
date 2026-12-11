@@ -66,10 +66,11 @@ router.post('/', async (req, res) => {
     }
 });
 
-// All meetings page
+
+// All meetings page (both upcoming and passed from joined/owned groups)
 router.get('/meetings/all', async (req, res) => {
     try {
-        const meetings = await GroupRepository.listUpcomingByUser(req.session.user.id);
+        const meetings = await GroupRepository.listAllMeetingsByUser(req.session.user.id);
         res.render('groups/all-meetings', {
             meetings,
             user: req.session.user,
