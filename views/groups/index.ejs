@@ -127,26 +127,91 @@
             background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
             border: 1px solid #a3e4d7;
             border-radius: var(--radius);
-            padding: 1.75rem 2rem;
-            margin-bottom: 1.5rem;
+            padding: 1.5rem 1.75rem;
+            margin-bottom: 1.25rem;
         }
 
         .welcome-banner h2 {
             color: var(--primary-color);
-            font-size: 1.5rem;
-            margin-bottom: 0.3rem;
+            font-size: 1.45rem;
+            margin-bottom: 0.25rem;
         }
 
         .welcome-banner p {
             color: #2d6a4f;
-            font-size: 0.95rem;
+            font-size: 0.92rem;
+        }
+
+        /* Top Compact Utility Row: Wider AI + Compact Stats */
+        .utility-top-row {
+            display: grid;
+            grid-template-columns: 1.65fr 1fr;
+            gap: 1.25rem;
+            margin-bottom: 1.25rem;
+            align-items: stretch;
+        }
+
+        .ai-compact-card {
+            padding: 0.95rem 1.2rem;
+            margin-bottom: 0;
+            border-color: var(--accent-green);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .ai-header-line {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-bottom: 0.55rem;
+            flex-wrap: wrap;
+        }
+
+        .ai-header-line h3 {
+            color: var(--primary-color);
+            font-size: 0.98rem;
+            margin: 0;
+        }
+
+        .ai-header-line span {
+            color: var(--text-muted);
+            font-size: 0.78rem;
+        }
+
+        .stats-compact-card {
+            padding: 0.9rem 1rem;
+            margin-bottom: 0;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            align-items: center;
+            text-align: center;
+        }
+
+        .stats-compact-card .stat-item {
+            padding: 0.2rem 0.4rem;
+        }
+
+        .stats-compact-card .stat-num {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            line-height: 1.15;
+        }
+
+        .stats-compact-card .stat-label {
+            font-size: 0.74rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-top: 0.2rem;
         }
 
         /* Two-Column Row Layout */
         .two-col-row {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
-            gap: 1.5rem;
+            gap: 1.25rem;
             margin-bottom: 1.25rem;
             align-items: stretch;
         }
@@ -160,6 +225,7 @@
         }
 
         @media (max-width: 900px) {
+            .utility-top-row,
             .two-col-row {
                 grid-template-columns: 1fr;
             }
@@ -178,14 +244,14 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 1rem;
+            margin-bottom: 0.9rem;
             gap: 0.5rem;
             flex-wrap: wrap;
         }
 
         .section-header h3 {
             color: var(--primary-color);
-            font-size: 1.1rem;
+            font-size: 1.08rem;
             margin: 0;
         }
 
@@ -204,7 +270,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 0.75rem 0;
+            padding: 0.7rem 0;
             border-bottom: 1px solid var(--border-color);
             gap: 0.75rem;
         }
@@ -251,32 +317,12 @@
             background-color: var(--bg-light);
         }
 
-        .stats-row {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            text-align: center;
-            align-items: center;
-            padding: 1rem 0.5rem;
-        }
-
-        .stat-item .stat-num {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: var(--primary-color);
-        }
-
-        .stat-item .stat-label {
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            margin-top: 0.2rem;
-        }
-
         input[type="text"] {
             width: 100%;
-            padding: 0.65rem;
+            padding: 0.55rem 0.75rem;
             border: 1px solid var(--border-color);
             border-radius: 8px;
-            font-size: 0.9rem;
+            font-size: 0.88rem;
         }
 
         .error-banner {
@@ -285,7 +331,7 @@
             padding: 0.75rem 1rem;
             border: 1px solid #f8d7da;
             border-radius: var(--radius);
-            margin-bottom: 1.5rem;
+            margin-bottom: 1.25rem;
             font-size: 0.9rem;
         }
     </style>
@@ -322,26 +368,26 @@
         <div class="error-banner"><%= error %></div>
         <% } %>
 
-        <!-- Row 1: AI Study Assistant (Left) & Statistics Numbers (Right) -->
-        <div class="two-col-row">
-            <div class="card" style="border-color: var(--accent-green);">
-                <div>
-                    <h3 style="color: var(--primary-color); font-size: 1rem; margin-bottom: 0.3rem;">✨ AI Study Assistant</h3>
-                    <p style="color: var(--text-muted); font-size: 0.8rem; margin-bottom: 0.75rem;">Ask AI for study group suggestions, meeting ideas, or topics.</p>
-
-                    <div style="display: flex; gap: 0.4rem; margin-bottom: 0.75rem;">
-                        <input type="text" id="ai-prompt-input" placeholder="Ask anything..." style="margin-bottom: 0; font-size: 0.85rem;" />
-                        <button type="button" id="ai-ask-btn" class="btn" onclick="askAI()" style="padding: 0.5rem 0.75rem; font-size: 0.85rem;">➤</button>
-                    </div>
+        <!-- Row 1: Compact AI Study Assistant + Compact Statistics Card -->
+        <div class="utility-top-row">
+            <div class="card ai-compact-card">
+                <div class="ai-header-line">
+                    <h3>✨ AI Study Assistant</h3>
+                    <span>Study tips, session ideas &amp; topics</span>
                 </div>
 
-                <div id="ai-response-box" style="background: var(--bg-light); padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); display: none; font-size: 0.85rem;">
+                <div style="display: flex; gap: 0.45rem;">
+                    <input type="text" id="ai-prompt-input" placeholder="Ask for study ideas or topics..." style="margin-bottom: 0; font-size: 0.85rem;" />
+                    <button type="button" id="ai-ask-btn" class="btn" onclick="askAI()" style="padding: 0.45rem 0.8rem; font-size: 0.85rem;">➤</button>
+                </div>
+
+                <div id="ai-response-box" style="background: var(--bg-light); padding: 0.55rem 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); display: none; font-size: 0.82rem; margin-top: 0.55rem;">
                     <strong style="color: var(--primary-color);">AI Recommendation:</strong>
-                    <p id="ai-output-text" style="margin-top: 0.25rem; color: var(--text-main);"></p>
+                    <span id="ai-output-text" style="color: var(--text-main);"></span>
                 </div>
             </div>
 
-            <div class="card stats-row">
+            <div class="card stats-compact-card">
                 <div class="stat-item">
                     <div class="stat-num"><%= (typeof createdGroups !== 'undefined') ? createdGroups.length : 0 %></div>
                     <div class="stat-label">Created Groups</div>
