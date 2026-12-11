@@ -1,4 +1,4 @@
-const TIMEOUT_MS = 5000;
+const TIMEOUT_MS = 12000;
 
 function buildFallbackResponse(prompt) {
     const cleanPrompt = (prompt || '').trim();
@@ -6,10 +6,15 @@ function buildFallbackResponse(prompt) {
     return `Study suggestion${topicPart}: Break material into 25-minute focus blocks, summarize key concepts in your own words at the end of each session, and test yourself with practice questions before the next group meeting.`;
 }
 
+function buildStudyPrompt(prompt) {
+    return `You are a concise study group assistant. Give practical study tips, session ideas, or topic breakdowns for: ${prompt}`;
+}
+
 const ModelService = {
     async generateResponse(prompt, timeoutMs = TIMEOUT_MS) {
         const geminiKey = process.env.GEMINI_API_KEY;
         const openaiKey = process.env.OPENAI_API_KEY;
+        const geminiModel = (process.env.MODEL_NAME || 'gemini-2.5-flash').trim();
 
         if (!geminiKey && !openaiKey) {
             return buildFallbackResponse(prompt);
@@ -20,14 +25,14 @@ const ModelService = {
 
         try {
             if (geminiKey) {
-                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`;
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(geminiModel)}:generateContent?key=${encodeURIComponent(geminiKey)}`;
                 const response = await fetch(url, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         contents: [{
                             parts: [{
-                                text: `You are a concise study group assistant. Give practical study tips, session ideas, or topic breakdowns for: ${prompt}`
+                                text: buildStudyPrompt(prompt)
                             }]
                         }]
                     }),
@@ -35,7 +40,8 @@ const ModelService = {
                 });
 
                 if (!response.ok) {
-                    throw new Error(`Gemini API error: ${response.status}`);
+                    const errBody = await response.text().catch(() => '');
+                    throw new Error(`Gemini API error: ${response.status} ${errBody.slice(0, 200)}`);
                 }
 
                 const data = await response.json();
@@ -56,14 +62,15 @@ const ModelService = {
                     model: 'gpt-4o-mini',
                     messages: [{
                         role: 'user',
-                        content: `You are a concise study group assistant. Give practical study tips, session ideas, or topic breakdowns for: ${prompt}`
+                        content: buildStudyPrompt(prompt)
                     }]
                 }),
                 signal: controller.signal
             });
 
             if (!response.ok) {
-                throw new Error(`OpenAI API error: ${response.status}`);
+                const errBody = await response.text().catch(() => '');
+                throw new Error(`OpenAI API error: ${response.status} ${errBody.slice(0, 200)}`);
             }
 
             const data = await response.json();
@@ -73,6 +80,7 @@ const ModelService = {
             }
             return text;
         } catch (error) {
+            console.error('ModelService error:', error.message || error);
             return buildFallbackResponse(prompt);
         } finally {
             clearTimeout(timeoutId);
@@ -85,7 +93,7 @@ const ModelService = {
         if (!hasKey) {
             return {
                 fallback: true,
-                message: "AI study plan generator is currently unavailable. Please create a manual plan.",
+                message: 'AI study plan generator is currently unavailable. Please create a manual plan.',
                 plan: [text]
             };
         }
