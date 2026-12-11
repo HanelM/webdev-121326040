@@ -48,12 +48,15 @@
                 <h2>📚 <%= group.name %></h2>
                 <p style="margin-bottom: 0.75rem;"><%= group.description %></p>
                 <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+                    <span class="badge-active">👑 Created by: <%= group.owner_name || 'Unknown' %><%= group.owner_email ? ' (' + group.owner_email + ')' : '' %></span>
                     <span class="badge-active">👥 <%= (group.members && group.members.length) || 0 %> / <%= group.max_members || 10 %> Members</span>
                     <span class="badge-active">📅 <%= (group.meetings && group.meetings.length) || 0 %> Total Meetings</span>
                 </div>
             </div>
             <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                <a href="/groups/meetings/new" class="btn">+ Schedule Meeting</a>
+                <% if (group.isOwner) { %>
+                    <a href="/groups/meetings/new" class="btn">+ Schedule Meeting</a>
+                <% } %>
                 <a href="/groups/all" class="btn btn-outline">All Groups</a>
                 <a href="/groups" class="btn btn-outline">← Dashboard</a>
             </div>

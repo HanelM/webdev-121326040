@@ -62,7 +62,7 @@
 
         .nav-search {
             flex: 1;
-            max-width: 420px;
+            max-width: 400px;
             position: relative;
             display: flex;
             align-items: center;
@@ -70,7 +70,7 @@
 
         .nav-search .search-icon {
             position: absolute;
-            left: 0.65rem;
+            left: 0.3rem;
             z-index: 2;
             color: var(--text-muted);
             pointer-events: none;
@@ -302,26 +302,50 @@
         <div class="dashboard-grid">
             <!-- Left Column -->
             <div>
-                <!-- My Groups Section -->
+                <!-- Created Groups Section -->
                 <div class="card">
                     <div class="section-header">
-                        <h3>👥 My Groups</h3>
+                        <h3>👑 Created Groups</h3>
                         <div style="display: flex; gap: 0.5rem;">
                             <a href="/groups/new" class="btn" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">+ Create Group</a>
-                            <a href="/groups/meetings/new" class="btn btn-outline" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">📅 Add Meeting</a>
+                            <% if (typeof createdGroups !== 'undefined' && Array.isArray(createdGroups) && createdGroups.length > 0) { %>
+                                <a href="/groups/meetings/new" class="btn btn-outline" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">📅 Add Meeting</a>
+                            <% } %>
                         </div>
                     </div>
 
-                    <% if (typeof myGroups === 'undefined' || !Array.isArray(myGroups) || myGroups.length === 0) { %>
-                        <p style="color: var(--text-muted); font-size: 0.9rem; font-style: italic;">You haven't joined any groups yet.</p>
+                    <% if (typeof createdGroups === 'undefined' || !Array.isArray(createdGroups) || createdGroups.length === 0) { %>
+                        <p style="color: var(--text-muted); font-size: 0.9rem; font-style: italic;">You haven't created any groups yet.</p>
                     <% } else { %>
-                        <% myGroups.forEach(group => { %>
+                        <% createdGroups.forEach(group => { %>
+                            <div class="list-item searchable-item">
+                                <div>
+                                    <strong>👑 <a href="/groups/<%= group.id %>" style="color: var(--primary-color); text-decoration: none;"><%= group.name %></a></strong>
+                                    <p style="font-size: 0.85rem; color: var(--text-muted);"><%= group.description %></p>
+                                </div>
+                                <span class="badge-active">Owner</span>
+                            </div>
+                        <% }) %>
+                    <% } %>
+                </div>
+
+                <!-- Joined Groups Section -->
+                <div class="card">
+                    <div class="section-header">
+                        <h3>👥 Joined Groups</h3>
+                        <a href="/groups/all" class="view-all">View All →</a>
+                    </div>
+
+                    <% if (typeof joinedGroups === 'undefined' || !Array.isArray(joinedGroups) || joinedGroups.length === 0) { %>
+                        <p style="color: var(--text-muted); font-size: 0.9rem; font-style: italic;">You haven't joined any other groups yet.</p>
+                    <% } else { %>
+                        <% joinedGroups.forEach(group => { %>
                             <div class="list-item searchable-item">
                                 <div>
                                     <strong>📚 <a href="/groups/<%= group.id %>" style="color: var(--primary-color); text-decoration: none;"><%= group.name %></a></strong>
                                     <p style="font-size: 0.85rem; color: var(--text-muted);"><%= group.description %></p>
                                 </div>
-                                <span class="badge-active">Active</span>
+                                <span class="badge-active">Joined</span>
                             </div>
                         <% }) %>
                     <% } %>
@@ -394,16 +418,16 @@
                 <!-- Stats Widget Card -->
                 <div class="card stats-row">
                     <div class="stat-item">
-                        <div class="stat-num"><%= (typeof myGroups !== 'undefined') ? myGroups.length : 0 %></div>
-                        <div class="stat-label">My Groups</div>
+                        <div class="stat-num"><%= (typeof createdGroups !== 'undefined') ? createdGroups.length : 0 %></div>
+                        <div class="stat-label">Created Groups</div>
                     </div>
                     <div class="stat-item" style="border-left: 1px solid var(--border-color); border-right: 1px solid var(--border-color);">
-                        <div class="stat-num"><%= (typeof upcomingMeetings !== 'undefined') ? upcomingMeetings.length : 0 %></div>
-                        <div class="stat-label">Upcoming</div>
+                        <div class="stat-num"><%= (typeof joinedGroups !== 'undefined') ? joinedGroups.length : 0 %></div>
+                        <div class="stat-label">Joined Groups</div>
                     </div>
                     <div class="stat-item">
-                        <div class="stat-num">0</div>
-                        <div class="stat-label">Achievements</div>
+                        <div class="stat-num"><%= (typeof upcomingMeetings !== 'undefined') ? upcomingMeetings.length : 0 %></div>
+                        <div class="stat-label">Upcoming Meetings</div>
                     </div>
                 </div>
             </div>
@@ -411,7 +435,7 @@
     </main>
 
     <footer style="text-align: center; margin-top: 2rem; color: var(--text-muted); font-size: 0.8rem;">
-        &copy; 2026 Study Groups Platform. All rights reserved.
+        &copy; 2026 Project. All rights reserved.
     </footer>
 
     <script>

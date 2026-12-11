@@ -27,12 +27,14 @@ router.get('/', async (req, res) => {
     }
 });
 
-// All groups page (joined at top, new groups below)
+// All groups page (created at top, joined below, new groups below)
 router.get('/all', async (req, res) => {
     try {
-        const joinedGroups = await GroupRepository.listJoinedByUser(req.session.user.id);
+        const createdGroups = await GroupRepository.listCreatedByUser(req.session.user.id);
+        const joinedGroups = await GroupRepository.listJoinedOnlyByUser(req.session.user.id);
         const newGroups = await GroupRepository.listNotJoinedByUser(req.session.user.id);
         res.render('groups/all-groups', {
+            createdGroups,
             joinedGroups,
             newGroups,
             user: req.session.user,
@@ -66,7 +68,6 @@ router.post('/', async (req, res) => {
     }
 });
 
-
 // All meetings page (both upcoming and passed from joined/owned groups)
 router.get('/meetings/all', async (req, res) => {
     try {
@@ -81,11 +82,11 @@ router.get('/meetings/all', async (req, res) => {
     }
 });
 
-// Render Create Meeting Page (with user's joined groups for selection dropdown)
+// Render Create Meeting Page (ONLY groups created by this user for selection dropdown)
 router.get('/meetings/new', async (req, res) => {
     try {
-        const joinedGroups = await GroupRepository.listJoinedByUser(req.session.user.id);
-        res.render('groups/new-meeting', { groups: joinedGroups, user: req.session.user, error: null });
+        const createdGroups = await GroupRepository.listCreatedByUser(req.session.user.id);
+        res.render('groups/new-meeting', { groups: createdGroups, user: req.session.user, error: null });
     } catch (error) {
         res.status(500).send(error.message);
     }
@@ -107,9 +108,9 @@ router.post('/meetings', async (req, res) => {
         });
         res.redirect(`/groups/${parsedGroupId}`);
     } catch (error) {
-        const joinedGroups = await GroupRepository.listJoinedByUser(req.session.user.id);
+        const createdGroups = await GroupRepository.listCreatedByUser(req.session.user.id);
         res.status(error.status || 400).render('groups/new-meeting', {
-            groups: joinedGroups,
+            groups: createdGroups,
             user: req.session.user,
             error: error.message
         });

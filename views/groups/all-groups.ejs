@@ -47,7 +47,7 @@
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.25rem; flex-wrap: wrap;">
             <div>
                 <h2 style="color: var(--primary-color); margin-bottom: 0.2rem;">🌐 All Study Groups</h2>
-                <p style="color: var(--text-muted); font-size: 0.9rem;">Your joined groups appear at the top, followed by new groups you can explore and join.</p>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">View your created groups, joined groups, and new groups you can join.</p>
             </div>
             <div style="display: flex; gap: 0.5rem;">
                 <a href="/groups/new" class="btn">+ Create Group</a>
@@ -61,7 +61,32 @@
             <input type="text" id="groups-page-search" placeholder="Search all groups by name or description..." onkeyup="filterAllGroups()">
         </div>
 
-        <!-- Top: Joined Groups -->
+        <!-- 1. Created Groups -->
+        <div class="card">
+            <div class="section-header">
+                <h3>👑 Created Groups</h3>
+                <span class="badge-active"><%= (createdGroups && createdGroups.length) || 0 %> Created</span>
+            </div>
+
+            <% if (!createdGroups || createdGroups.length === 0) { %>
+                <p style="color: var(--text-muted); font-size: 0.9rem; font-style: italic;">You haven't created any groups yet.</p>
+            <% } else { %>
+                <% createdGroups.forEach(group => { %>
+                    <div class="list-item group-filter-item">
+                        <div>
+                            <strong>👑 <a href="/groups/<%= group.id %>" style="color: var(--primary-color); text-decoration: none;"><%= group.name %></a></strong>
+                            <p style="font-size: 0.85rem; color: var(--text-muted);"><%= group.description %></p>
+                        </div>
+                        <div style="display: flex; gap: 0.5rem; align-items: center;">
+                            <span class="badge-active">Owner</span>
+                            <a href="/groups/<%= group.id %>" class="btn" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">Open →</a>
+                        </div>
+                    </div>
+                <% }) %>
+            <% } %>
+        </div>
+
+        <!-- 2. Joined Groups -->
         <div class="card">
             <div class="section-header">
                 <h3>✅ Joined Groups</h3>
@@ -69,7 +94,7 @@
             </div>
 
             <% if (!joinedGroups || joinedGroups.length === 0) { %>
-                <p style="color: var(--text-muted); font-size: 0.9rem; font-style: italic;">You haven't joined any groups yet.</p>
+                <p style="color: var(--text-muted); font-size: 0.9rem; font-style: italic;">You haven't joined any other groups yet.</p>
             <% } else { %>
                 <% joinedGroups.forEach(group => { %>
                     <div class="list-item group-filter-item">
@@ -86,7 +111,7 @@
             <% } %>
         </div>
 
-        <!-- Bottom: New / Available Groups -->
+        <!-- 3. New / Available Groups -->
         <div class="card">
             <div class="section-header">
                 <h3>✨ New Groups to Join</h3>

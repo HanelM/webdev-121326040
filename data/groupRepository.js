@@ -26,10 +26,20 @@ class GroupRepository {
 
     static async findById(id) {
         if (this.isPostgres()) {
-            const result = await db.query('SELECT * FROM groups WHERE id = $1', [id]);
+            const result = await db.query(`
+                SELECT g.*, u.name AS owner_name, u.email AS owner_email
+                FROM groups g
+                LEFT JOIN users u ON g.owner_id = u.id
+                WHERE g.id = $1
+            `, [id]);
             return result.rows[0] || null;
         } else {
-            return db.prepare('SELECT * FROM groups WHERE id = ?').get(id) || null;
+            return db.prepare(`
+                SELECT g.*, u.name AS owner_name, u.email AS owner_email
+                FROM groups g
+                LEFT JOIN users u ON g.owner_id = u.id
+                WHERE g.id = ?
+            `).get(id) || null;
         }
     }
 
@@ -42,13 +52,51 @@ class GroupRepository {
         }
     }
 
+    static async listCreatedByUser(userId) {
+        if (this.isPostgres()) {
+            const result = await db.query(`
+                SELECT * FROM groups
+                WHERE owner_id = $1
+                ORDER BY id DESC
+            `, [userId]);
+            return result.rows || [];
+        } else {
+            return db.prepare(`
+                SELECT * FROM groups
+                WHERE owner_id = ?
+                ORDER BY id DESC
+            `).all(userId) || [];
+        }
+    }
+
+    static async listJoinedOnlyByUser(userId) {
+        if (this.isPostgres()) {
+            const result = await db.query(`
+                SELECT DISTINCT g.*
+                FROM groups g
+                JOIN memberships m ON g.id = m.group_id
+                WHERE m.user_id = $1 AND g.owner_id <> $1
+                ORDER BY g.id DESC
+            `, [userId]);
+            return result.rows || [];
+        } else {
+            return db.prepare(`
+                SELECT DISTINCT g.*
+                FROM groups g
+                JOIN memberships m ON g.id = m.group_id
+                WHERE m.user_id = ? AND g.owner_id <> ?
+                ORDER BY g.id DESC
+            `).all(userId, userId) || [];
+        }
+    }
+
     static async listJoinedByUser(userId) {
         if (this.isPostgres()) {
             const result = await db.query(`
                 SELECT DISTINCT g.*
                 FROM groups g
                 LEFT JOIN memberships m ON g.id = m.group_id
-                WHERE m.user_id = $1 OR g.owner_id = $1
+                WHERE g.owner_id = $1 OR m.user_id = $1
                 ORDER BY g.id DESC
             `, [userId]);
             return result.rows || [];
@@ -57,7 +105,7 @@ class GroupRepository {
                 SELECT DISTINCT g.*
                 FROM groups g
                 LEFT JOIN memberships m ON g.id = m.group_id
-                WHERE m.user_id = ? OR g.owner_id = ?
+                WHERE g.owner_id = ? OR m.user_id = ?
                 ORDER BY g.id DESC
             `).all(userId, userId) || [];
         }

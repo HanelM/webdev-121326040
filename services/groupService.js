@@ -42,17 +42,21 @@ class GroupService {
     }
 
     static async listUserDashboard(userId) {
+        const createdGroups = await GroupRepository.listCreatedByUser(userId);
+        const joinedGroups = await GroupRepository.listJoinedOnlyByUser(userId);
         const myGroups = await GroupRepository.listJoinedByUser(userId);
         const upcomingMeetings = await GroupRepository.listUpcomingByUser(userId);
-        const openGroups = await GroupRepository.listNotJoinedByUser(userId);
+        const rawOpenGroups = await GroupRepository.listNotJoinedByUser(userId);
 
         const myGroupIds = new Set(myGroups.map(g => Number(g.id)));
-        const filteredOpenGroups = openGroups.filter(g => !myGroupIds.has(Number(g.id)));
+        const openGroups = rawOpenGroups.filter(g => !myGroupIds.has(Number(g.id)));
 
         return {
+            createdGroups,
+            joinedGroups,
             myGroups,
             upcomingMeetings,
-            openGroups: filteredOpenGroups
+            openGroups
         };
     }
 
