@@ -142,15 +142,25 @@
             font-size: 0.95rem;
         }
 
-        /* Grid Layout */
-        .dashboard-grid {
+        /* Two-Column Row Layout */
+        .two-col-row {
             display: grid;
-            grid-template-columns: 2fr 1fr;
+            grid-template-columns: repeat(2, 1fr);
             gap: 1.5rem;
+            margin-bottom: 1.25rem;
+            align-items: stretch;
+        }
+
+        .two-col-row > .card {
+            margin-bottom: 0;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
         }
 
         @media (max-width: 900px) {
-            .dashboard-grid {
+            .two-col-row {
                 grid-template-columns: 1fr;
             }
         }
@@ -245,18 +255,20 @@
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             text-align: center;
-            padding: 0.5rem 0;
+            align-items: center;
+            padding: 1rem 0.5rem;
         }
 
         .stat-item .stat-num {
-            font-size: 1.25rem;
+            font-size: 1.5rem;
             font-weight: 700;
             color: var(--primary-color);
         }
 
         .stat-item .stat-label {
-            font-size: 0.75rem;
+            font-size: 0.8rem;
             color: var(--text-muted);
+            margin-top: 0.2rem;
         }
 
         input[type="text"] {
@@ -310,11 +322,68 @@
         <div class="error-banner"><%= error %></div>
         <% } %>
 
-        <div class="dashboard-grid">
-            <!-- Left Column -->
-            <div>
-                <!-- Created Groups Section -->
-                <div class="card">
+        <!-- Row 1: AI Study Assistant (Left) & Statistics Numbers (Right) -->
+        <div class="two-col-row">
+            <div class="card" style="border-color: var(--accent-green);">
+                <div>
+                    <h3 style="color: var(--primary-color); font-size: 1rem; margin-bottom: 0.3rem;">✨ AI Study Assistant</h3>
+                    <p style="color: var(--text-muted); font-size: 0.8rem; margin-bottom: 0.75rem;">Ask AI for study group suggestions, meeting ideas, or topics.</p>
+
+                    <div style="display: flex; gap: 0.4rem; margin-bottom: 0.75rem;">
+                        <input type="text" id="ai-prompt-input" placeholder="Ask anything..." style="margin-bottom: 0; font-size: 0.85rem;" />
+                        <button type="button" id="ai-ask-btn" class="btn" onclick="askAI()" style="padding: 0.5rem 0.75rem; font-size: 0.85rem;">➤</button>
+                    </div>
+                </div>
+
+                <div id="ai-response-box" style="background: var(--bg-light); padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); display: none; font-size: 0.85rem;">
+                    <strong style="color: var(--primary-color);">AI Recommendation:</strong>
+                    <p id="ai-output-text" style="margin-top: 0.25rem; color: var(--text-main);"></p>
+                </div>
+            </div>
+
+            <div class="card stats-row">
+                <div class="stat-item">
+                    <div class="stat-num"><%= (typeof createdGroups !== 'undefined') ? createdGroups.length : 0 %></div>
+                    <div class="stat-label">Created Groups</div>
+                </div>
+                <div class="stat-item" style="border-left: 1px solid var(--border-color); border-right: 1px solid var(--border-color);">
+                    <div class="stat-num"><%= (typeof joinedGroups !== 'undefined') ? joinedGroups.length : 0 %></div>
+                    <div class="stat-label">Joined Groups</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-num"><%= (typeof upcomingMeetings !== 'undefined') ? upcomingMeetings.length : 0 %></div>
+                    <div class="stat-label">Upcoming Meetings</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Row 2: Joined Groups (Left) & Created Groups (Right) -->
+        <div class="two-col-row">
+            <div class="card">
+                <div>
+                    <div class="section-header">
+                        <h3>👥 Joined Groups</h3>
+                        <a href="/groups/all" class="view-all">View All →</a>
+                    </div>
+
+                    <% if (typeof joinedGroups === 'undefined' || !Array.isArray(joinedGroups) || joinedGroups.length === 0) { %>
+                        <p style="color: var(--text-muted); font-size: 0.9rem; font-style: italic;">You haven't joined any other groups yet.</p>
+                    <% } else { %>
+                        <% joinedGroups.forEach(group => { %>
+                            <div class="list-item searchable-item">
+                                <div>
+                                    <strong>📚 <a href="/groups/<%= group.id %>" style="color: var(--primary-color); text-decoration: none;"><%= group.name %></a></strong>
+                                    <p style="font-size: 0.85rem; color: var(--text-muted);"><%= group.description %></p>
+                                </div>
+                                <span class="badge-active">Joined</span>
+                            </div>
+                        <% }) %>
+                    <% } %>
+                </div>
+            </div>
+
+            <div class="card">
+                <div>
                     <div class="section-header">
                         <h3>👑 Created Groups</h3>
                         <div style="display: flex; gap: 0.5rem;">
@@ -339,31 +408,13 @@
                         <% }) %>
                     <% } %>
                 </div>
+            </div>
+        </div>
 
-                <!-- Joined Groups Section -->
-                <div class="card">
-                    <div class="section-header">
-                        <h3>👥 Joined Groups</h3>
-                        <a href="/groups/all" class="view-all">View All →</a>
-                    </div>
-
-                    <% if (typeof joinedGroups === 'undefined' || !Array.isArray(joinedGroups) || joinedGroups.length === 0) { %>
-                        <p style="color: var(--text-muted); font-size: 0.9rem; font-style: italic;">You haven't joined any other groups yet.</p>
-                    <% } else { %>
-                        <% joinedGroups.forEach(group => { %>
-                            <div class="list-item searchable-item">
-                                <div>
-                                    <strong>📚 <a href="/groups/<%= group.id %>" style="color: var(--primary-color); text-decoration: none;"><%= group.name %></a></strong>
-                                    <p style="font-size: 0.85rem; color: var(--text-muted);"><%= group.description %></p>
-                                </div>
-                                <span class="badge-active">Joined</span>
-                            </div>
-                        <% }) %>
-                    <% } %>
-                </div>
-
-                <!-- Next Meeting Section -->
-                <div class="card">
+        <!-- Row 3: Next Meeting (Left) & Open Groups (Right) -->
+        <div class="two-col-row">
+            <div class="card">
+                <div>
                     <div class="section-header">
                         <h3>📅 Next Meeting</h3>
                         <a href="/groups/meetings/all" class="view-all">View All →</a>
@@ -382,9 +433,10 @@
                         </div>
                     <% } %>
                 </div>
+            </div>
 
-                <!-- Open Groups Section -->
-                <div class="card">
+            <div class="card">
+                <div>
                     <div class="section-header">
                         <h3>🌐 Open Groups</h3>
                         <a href="/groups/all" class="view-all">View All →</a>
@@ -405,41 +457,6 @@
                             </div>
                         <% }) %>
                     <% } %>
-                </div>
-            </div>
-
-            <!-- Right Column -->
-            <div>
-                <!-- AI Study Assistant Widget -->
-                <div class="card" style="border-color: var(--accent-green);">
-                    <h3 style="color: var(--primary-color); font-size: 1rem; margin-bottom: 0.3rem;">✨ AI Study Assistant</h3>
-                    <p style="color: var(--text-muted); font-size: 0.8rem; margin-bottom: 0.75rem;">Ask AI for study group suggestions, meeting ideas, or topics.</p>
-
-                    <div style="display: flex; gap: 0.4rem; margin-bottom: 0.75rem;">
-                        <input type="text" id="ai-prompt-input" placeholder="Ask anything..." style="margin-bottom: 0; font-size: 0.85rem;" />
-                        <button type="button" id="ai-ask-btn" class="btn" onclick="askAI()" style="padding: 0.5rem 0.75rem; font-size: 0.85rem;">➤</button>
-                    </div>
-
-                    <div id="ai-response-box" style="background: var(--bg-light); padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); display: none; font-size: 0.85rem;">
-                        <strong style="color: var(--primary-color);">AI Recommendation:</strong>
-                        <p id="ai-output-text" style="margin-top: 0.25rem; color: var(--text-main);"></p>
-                    </div>
-                </div>
-
-                <!-- Stats Widget Card -->
-                <div class="card stats-row">
-                    <div class="stat-item">
-                        <div class="stat-num"><%= (typeof createdGroups !== 'undefined') ? createdGroups.length : 0 %></div>
-                        <div class="stat-label">Created Groups</div>
-                    </div>
-                    <div class="stat-item" style="border-left: 1px solid var(--border-color); border-right: 1px solid var(--border-color);">
-                        <div class="stat-num"><%= (typeof joinedGroups !== 'undefined') ? joinedGroups.length : 0 %></div>
-                        <div class="stat-label">Joined Groups</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-num"><%= (typeof upcomingMeetings !== 'undefined') ? upcomingMeetings.length : 0 %></div>
-                        <div class="stat-label">Upcoming Meetings</div>
-                    </div>
                 </div>
             </div>
         </div>
