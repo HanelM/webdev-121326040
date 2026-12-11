@@ -10,34 +10,35 @@ function isPostgresClient(client) {
     return Boolean(client && typeof client.query === 'function' && !client.prepare && !client.exec);
 }
 
-async function findUserByEmail(email) {
+async function queryOne(pgSql, sqliteSql, params) {
     if (isPostgresClient(db)) {
-        const res = await db.query('SELECT * FROM users WHERE email = $1 LIMIT 1', [email]);
+        const res = await db.query(pgSql, params);
         return res.rows[0] || null;
     }
     if (typeof db.prepare === 'function') {
-        return db.prepare('SELECT * FROM users WHERE email = ?').get(email) || null;
+        return db.prepare(sqliteSql).get(...params) || null;
     }
     if (typeof db.query === 'function') {
-        const res = await db.query('SELECT * FROM users WHERE email = ?', [email]);
+        const res = await db.query(sqliteSql, params);
         return (res.rows && res.rows[0]) || (Array.isArray(res) && res[0]) || null;
     }
     throw new Error('Unsupported database interface in ../data/db');
 }
 
+async function findUserByEmail(email) {
+    return queryOne(
+        'SELECT * FROM users WHERE email = $1 LIMIT 1',
+        'SELECT * FROM users WHERE email = ? LIMIT 1',
+        [email]
+    );
+}
+
 async function findUserById(id) {
-    if (isPostgresClient(db)) {
-        const res = await db.query('SELECT * FROM users WHERE id = $1 LIMIT 1', [id]);
-        return res.rows[0] || null;
-    }
-    if (typeof db.prepare === 'function') {
-        return db.prepare('SELECT * FROM users WHERE id = ?').get(id) || null;
-    }
-    if (typeof db.query === 'function') {
-        const res = await db.query('SELECT * FROM users WHERE id = ?', [id]);
-        return (res.rows && res.rows[0]) || (Array.isArray(res) && res[0]) || null;
-    }
-    return null;
+    return queryOne(
+        'SELECT * FROM users WHERE id = $1 LIMIT 1',
+        'SELECT * FROM users WHERE id = ? LIMIT 1',
+        [id]
+    );
 }
 
 async function createOAuthUser({ email, name }) {
@@ -70,7 +71,7 @@ if (hasGoogleOAuth) {
                 clientSecret: googleClientSecret,
                 callbackURL:
                     process.env.GOOGLE_CALLBACK_URL ||
-                    'https://webdev-121326040.onrender.com/api/auth/google/callback'
+                    'https://webdev-121326040.onrender.com/auth/google/callback'
             },
             async (accessToken, refreshToken, profile, done) => {
                 try {

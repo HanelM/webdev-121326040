@@ -1,5 +1,3 @@
-
-
 const express = require('express');
 const session = require('express-session');
 const passport = require('passport');
@@ -8,6 +6,7 @@ const authRoutes = require('./routes/auth');
 const groupRoutes = require('./routes/groups');
 
 const app = express();
+app.set('trust proxy', 1);
 
 // Startup check for required environment variables
 const required = ['SESSION_SECRET'];
