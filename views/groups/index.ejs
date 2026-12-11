@@ -61,31 +61,31 @@
         }
 
         .nav-search {
-            flex: 1;
-            max-width: 380px;
-            position: relative;
-            display: flex;
-            align-items: center;
-        }
+    flex: 1;
+    max-width: 420px;
+    position: relative;
+    display: flex;
+    align-items: center;
+}
 
-        .nav-search .search-icon {
-            position: absolute;
-            left: 0.3rem;
-            z-index: 2;
-            color: var(--text-muted);
-            pointer-events: none;
-            font-size: 0.9rem;
-        }
+.nav-search .search-icon {
+    position: absolute;
+    left: 0.35rem; /* smaller = further left; use negative values like -0.6rem to place outside */
+    z-index: 2;
+    color: var(--text-muted);
+    pointer-events: none;
+    font-size: 0.9rem;
+}
 
-        .nav-search input {
-            width: 100%;
-            padding: 0.5rem 1rem 0.5rem 2.2rem;
-            border: 1px solid var(--border-color);
-            border-radius: 20px;
-            background-color: var(--bg-light);
-            font-size: 0.9rem;
-            margin-bottom: 0;
-        }
+.nav-search input {
+    width: 100%;
+    padding: 0.5rem 1rem 0.5rem 1.85rem; /* matches icon position so typing stays clear */
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    background-color: var(--bg-light);
+    font-size: 0.9rem;
+    margin-bottom: 0;
+}
 
         .user-info-area {
             display: flex;
