@@ -1,5 +1,11 @@
 const GroupRepository = require('../data/groupRepository');
 
+function createNotFoundError() {
+    const error = new Error('Group not found');
+    error.status = 404;
+    return error;
+}
+
 class GroupService {
     static async createGroup(userId, { name, description, maxMembers }) {
         if (!name || name.trim() === '') {
@@ -19,7 +25,7 @@ class GroupService {
     static async getGroupDetails(groupId, userId) {
         const group = await GroupRepository.findById(groupId);
         if (!group) {
-            throw new Error('Group not found');
+            throw createNotFoundError();
         }
 
         const members = await GroupRepository.listMembers(groupId);
@@ -30,7 +36,7 @@ class GroupService {
             ...group,
             members,
             meetings,
-            isMember: !!userMembership,
+            isMember: Boolean(userMembership) || group.owner_id === userId,
             isOwner: group.owner_id === userId
         };
     }
@@ -40,17 +46,20 @@ class GroupService {
         const upcomingMeetings = await GroupRepository.listUpcomingByUser(userId);
         const openGroups = await GroupRepository.listNotJoinedByUser(userId);
 
+        const myGroupIds = new Set(myGroups.map(g => Number(g.id)));
+        const filteredOpenGroups = openGroups.filter(g => !myGroupIds.has(Number(g.id)));
+
         return {
             myGroups,
             upcomingMeetings,
-            openGroups
+            openGroups: filteredOpenGroups
         };
     }
 
     static async joinGroup(groupId, userId) {
         const group = await GroupRepository.findById(groupId);
         if (!group) {
-            throw new Error('Group not found');
+            throw createNotFoundError();
         }
 
         // [AC-11] A student who attempts to join a group they are already a member of is refused with a 409 Conflict status and the message "Already a member"
@@ -77,7 +86,7 @@ class GroupService {
     static async leaveGroup(groupId, userId) {
         const group = await GroupRepository.findById(groupId);
         if (!group) {
-            throw new Error('Group not found');
+            throw createNotFoundError();
         }
 
         if (group.owner_id === userId) {
@@ -102,7 +111,7 @@ class GroupService {
     static async scheduleMeeting(groupId, userId, { title, startTime, endTime, location }) {
         const group = await GroupRepository.findById(groupId);
         if (!group) {
-            throw new Error('Group not found');
+            throw createNotFoundError();
         }
 
         // Authorization check: Only owner can schedule
@@ -119,16 +128,24 @@ class GroupService {
             throw error;
         }
 
-// [AC-4] An owner who schedules a meeting with past dates sees a validation error
-        if (new Date(startTime) < new Date()) {
-            const error = new Error('Past dates not allowed');
+        const start = new Date(startTime);
+        const end = new Date(endTime);
+        if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
+            const error = new Error('Invalid start or end date');
             error.status = 400;
             throw error;
         }
 
         // [AC-6] Start time must be before end time
-        if (new Date(startTime) >= new Date(endTime)) {
+        if (start >= end) {
             const error = new Error('Start time must be before end time');
+            error.status = 400;
+            throw error;
+        }
+
+        // [AC-4] An owner who schedules a meeting with past dates sees a validation error
+        if (start < new Date()) {
+            const error = new Error('Past dates not allowed');
             error.status = 400;
             throw error;
         }
