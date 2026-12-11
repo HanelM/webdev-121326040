@@ -3,35 +3,68 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Create New Study Group</title>
+    <title>Create New Group - Study Groups Platform</title>
     <link rel="stylesheet" href="/style.css">
+    <style>
+        .form-shell { max-width: 680px; margin: 0 auto; }
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; font-weight: 600; margin-bottom: 0.4rem; color: var(--primary-color); font-size: 0.9rem; }
+        .form-group input, .form-group textarea {
+            width: 100%; padding: 0.65rem 0.8rem; border: 1px solid var(--border-color);
+            border-radius: 8px; font-size: 0.9rem; background: var(--surface-white);
+        }
+        .form-group input:focus, .form-group textarea:focus {
+            outline: none; border-color: var(--accent-green); box-shadow: 0 0 0 3px rgba(82, 183, 136, 0.15);
+        }
+    </style>
 </head>
 <body>
-    <nav style="display: flex; justify-content: space-between; align-items: center;">
-        <span>Welcome, <strong><%= (typeof user !== 'undefined' && user.name) ? user.name + ' ' + (user.surname || '') : 'User' %></strong> (<%= user.email %>)</span>
-        <div style="display: flex; gap: 1rem; align-items: center;">
-            <a href="/groups" class="btn" style="text-decoration: none; padding: 0.4rem 0.8rem; font-size: 0.875rem;">Dashboard</a>
-            <form action="/logout" method="POST" style="margin:0;"><button type="submit" class="btn" style="background-color: var(--danger-color, #dc3545); padding: 0.4rem 0.8rem; font-size: 0.875rem;">Logout</button></form>
-        </div>
-    </nav>
+    <header class="top-nav">
+        <a href="/groups" class="nav-brand">🎓 StudyGroups</a>
+        <% if (typeof user !== 'undefined' && user) { %>
+            <div class="user-info-area">
+                <span>👤 <strong><%= user.name %> <%= user.surname || '' %></strong></span>
+                <span>✉️ <%= user.email %></span>
+                <form action="/logout" method="POST" style="margin:0;">
+                    <button type="submit" class="logout-btn">Logout</button>
+                </form>
+            </div>
+        <% } %>
+    </header>
 
-    <h1>Create New Study Group</h1>
+    <main class="form-shell">
+        <div class="welcome-banner" style="padding: 1.35rem 1.75rem;">
+            <h2>➕ Create a New Study Group</h2>
+            <p>Start a focused space with clear goals, topics, and member limits.</p>
+        </div>
 
-    <% if (typeof error !== 'undefined' && error) { %>
-    <div class="error-banner"><%= error %></div>
-    <% } %>
+        <% if (typeof error !== 'undefined' && error) { %>
+            <div class="error-banner"><%= error %></div>
+        <% } %>
 
-    <form action="/groups" method="POST" class="card" onsubmit="this.querySelector('button').disabled=true; this.querySelector('button').innerText='Creating...';">
-        <div>
-            <label>Group Name: <input type="text" name="name" required></label>
+        <div class="card" style="padding: 1.75rem;">
+            <form action="/groups" method="POST" onsubmit="this.querySelector('button[type=submit]').disabled=true; this.querySelector('button[type=submit]').innerText='Creating...';">
+                <div class="form-group">
+                    <label for="name">Group Name</label>
+                    <input type="text" id="name" name="name" placeholder="e.g., Cloud Architecture & DevOps" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <textarea id="description" name="description" rows="4" placeholder="What will your group study, build, or review together?" required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="maxMembers">Maximum Members</label>
+                    <input type="number" id="maxMembers" name="maxMembers" value="10" min="1" max="50">
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.25rem;">
+                    <a href="/groups" class="btn btn-outline">Cancel</a>
+                    <button type="submit" class="btn">Create Group →</button>
+                </div>
+            </form>
         </div>
-        <div>
-            <label>Description: <textarea name="description" rows="4" required></textarea></label>
-        </div>
-        <div>
-            <label>Max Members: <input type="number" name="maxMembers" value="10" min="1" max="50"></label>
-        </div>
-        <button type="submit" class="btn">Create Group</button>
-    </form>
+    </main>
 </body>
 </html>

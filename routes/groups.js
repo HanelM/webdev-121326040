@@ -27,6 +27,22 @@ router.get('/', async (req, res) => {
     }
 });
 
+// All groups page (joined at top, new groups below)
+router.get('/all', async (req, res) => {
+    try {
+        const joinedGroups = await GroupRepository.listJoinedByUser(req.session.user.id);
+        const newGroups = await GroupRepository.listNotJoinedByUser(req.session.user.id);
+        res.render('groups/all-groups', {
+            joinedGroups,
+            newGroups,
+            user: req.session.user,
+            error: null
+        });
+    } catch (error) {
+        res.status(500).send(error.message);
+    }
+});
+
 // Render Create Group Page
 router.get('/new', (req, res) => {
     res.render('groups/new-group', { user: req.session.user, error: null });
@@ -39,7 +55,7 @@ router.post('/', async (req, res) => {
         await GroupService.createGroup(req.session.user.id, {
             name,
             description,
-            maxMembers: maxMembers ? parseInt(maxMembers) : 10
+            maxMembers: maxMembers ? parseInt(maxMembers, 10) : 10
         });
         res.redirect('/groups');
     } catch (error) {
@@ -47,6 +63,20 @@ router.post('/', async (req, res) => {
             user: req.session.user,
             error: error.message
         });
+    }
+});
+
+// All meetings page
+router.get('/meetings/all', async (req, res) => {
+    try {
+        const meetings = await GroupRepository.listUpcomingByUser(req.session.user.id);
+        res.render('groups/all-meetings', {
+            meetings,
+            user: req.session.user,
+            error: null
+        });
+    } catch (error) {
+        res.status(500).send(error.message);
     }
 });
 
@@ -64,10 +94,17 @@ router.get('/meetings/new', async (req, res) => {
 router.post('/meetings', async (req, res) => {
     try {
         const { groupId, title, startTime, endTime, location } = req.body;
-        await GroupService.scheduleMeeting(parseInt(groupId), req.session.user.id, {
-            title, startTime, endTime, location
+        const parsedGroupId = parseInt(groupId, 10);
+        if (Number.isNaN(parsedGroupId)) {
+            throw new Error('Please select a valid group.');
+        }
+        await GroupService.scheduleMeeting(parsedGroupId, req.session.user.id, {
+            title,
+            startTime,
+            endTime,
+            location
         });
-        res.redirect(`/groups/${groupId}`);
+        res.redirect(`/groups/${parsedGroupId}`);
     } catch (error) {
         const joinedGroups = await GroupRepository.listJoinedByUser(req.session.user.id);
         res.status(error.status || 400).render('groups/new-meeting', {
@@ -81,7 +118,11 @@ router.post('/meetings', async (req, res) => {
 // Group details view
 router.get('/:id', async (req, res) => {
     try {
-        const groupDetails = await GroupService.getGroupDetails(parseInt(req.params.id), req.session.user.id);
+        const groupId = parseInt(req.params.id, 10);
+        if (Number.isNaN(groupId)) {
+            return res.status(400).send('Invalid group ID');
+        }
+        const groupDetails = await GroupService.getGroupDetails(groupId, req.session.user.id);
         res.render('groups/show', { group: groupDetails, user: req.session.user, error: null });
     } catch (error) {
         if (error.message === 'Group not found') {
@@ -93,9 +134,10 @@ router.get('/:id', async (req, res) => {
 
 // Join group
 router.post('/:id/join', async (req, res) => {
+    const groupId = parseInt(req.params.id, 10);
     try {
-        await GroupService.joinGroup(parseInt(req.params.id), req.session.user.id);
-        res.redirect(`/groups/${req.params.id}`);
+        await GroupService.joinGroup(groupId, req.session.user.id);
+        res.redirect(`/groups/${groupId}`);
     } catch (error) {
         const dashboardData = await GroupService.listUserDashboard(req.session.user.id);
         res.status(error.status || 400).render('groups/index', {
@@ -108,11 +150,12 @@ router.post('/:id/join', async (req, res) => {
 
 // Leave group
 router.post('/:id/leave', async (req, res) => {
+    const groupId = parseInt(req.params.id, 10);
     try {
-        await GroupService.leaveGroup(parseInt(req.params.id), req.session.user.id);
+        await GroupService.leaveGroup(groupId, req.session.user.id);
         res.redirect('/groups');
     } catch (error) {
-        const groupDetails = await GroupService.getGroupDetails(parseInt(req.params.id), req.session.user.id);
+        const groupDetails = await GroupService.getGroupDetails(groupId, req.session.user.id);
         res.status(error.status || 400).render('groups/show', {
             group: groupDetails,
             user: req.session.user,
@@ -123,14 +166,18 @@ router.post('/:id/leave', async (req, res) => {
 
 // Schedule meeting from specific group page
 router.post('/:id/meetings', async (req, res) => {
+    const groupId = parseInt(req.params.id, 10);
     try {
         const { title, startTime, endTime, location } = req.body;
-        await GroupService.scheduleMeeting(parseInt(req.params.id), req.session.user.id, {
-            title, startTime, endTime, location
+        await GroupService.scheduleMeeting(groupId, req.session.user.id, {
+            title,
+            startTime,
+            endTime,
+            location
         });
-        res.redirect(`/groups/${req.params.id}`);
+        res.redirect(`/groups/${groupId}`);
     } catch (error) {
-        const groupDetails = await GroupService.getGroupDetails(parseInt(req.params.id), req.session.user.id);
+        const groupDetails = await GroupService.getGroupDetails(groupId, req.session.user.id);
         res.status(error.status || 400).render('groups/show', {
             group: groupDetails,
             user: req.session.user,
@@ -146,6 +193,7 @@ router.post('/api/ai-help', async (req, res) => {
         const aiResponse = await ModelService.generateResponse(prompt || "Give me a study group suggestion.");
         res.json({ response: aiResponse });
     } catch (error) {
+        console.error('AI Study Assistant error:', error);
         res.status(500).json({ response: "AI service is currently unavailable." });
     }
 });

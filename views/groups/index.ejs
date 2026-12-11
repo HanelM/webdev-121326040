@@ -47,6 +47,7 @@
             justify-content: space-between;
             align-items: center;
             gap: 1rem;
+            flex-wrap: wrap;
         }
 
         .nav-brand {
@@ -61,15 +62,24 @@
 
         .nav-search {
             flex: 1;
-            max-width: 450px;
+            max-width: 420px;
             position: relative;
             display: flex;
             align-items: center;
         }
 
+        .nav-search .search-icon {
+            position: relative;
+            left: 1.45rem;
+            z-index: 2;
+            color: var(--text-muted);
+            pointer-events: none;
+            font-size: 0.9rem;
+        }
+
         .nav-search input {
             width: 100%;
-            padding: 0.5rem 1rem 0.5rem 2.4rem;
+            padding: 0.5rem 1rem 0.5rem 2.1rem;
             border: 1px solid var(--border-color);
             border-radius: 20px;
             background-color: var(--bg-light);
@@ -77,18 +87,12 @@
             margin-bottom: 0;
         }
 
-        .nav-search .search-icon {
-            position: absolute;
-            left: 0.9rem;
-            color: var(--text-muted);
-            pointer-events: none;
-        }
-
         .user-info-area {
             display: flex;
             align-items: center;
             gap: 1rem;
             font-size: 0.875rem;
+            flex-wrap: wrap;
         }
 
         .logout-btn {
@@ -112,18 +116,18 @@
             background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
             border: 1px solid #a3e4d7;
             border-radius: var(--radius);
-            padding: 2rem;
+            padding: 1.75rem 2rem;
             margin-bottom: 1.5rem;
         }
 
         .welcome-banner h2 {
             color: var(--primary-color);
             font-size: 1.5rem;
-            margin-bottom: 0.25rem;
+            margin-bottom: 0.3rem;
         }
 
         .welcome-banner p {
-            color: var(--text-muted);
+            color: #2d6a4f;
             font-size: 0.95rem;
         }
 
@@ -154,6 +158,8 @@
             justify-content: space-between;
             align-items: center;
             margin-bottom: 1rem;
+            gap: 0.5rem;
+            flex-wrap: wrap;
         }
 
         .section-header h3 {
@@ -179,6 +185,7 @@
             align-items: center;
             padding: 0.75rem 0;
             border-bottom: 1px solid var(--border-color);
+            gap: 0.75rem;
         }
 
         .list-item:last-child {
@@ -284,8 +291,8 @@
     <main>
         <!-- Welcome Banner -->
         <div class="welcome-banner">
-            <h2>Welcome back, <%= (typeof user !== 'undefined' && user.name) ? user.name + ' ' + (user.surname || '') : 'User' %>! 👋</h2>
-            <p>Organize, join and manage your study groups with ease.</p>
+            <h2>Ready to level up, <%= (typeof user !== 'undefined' && user.name) ? user.name + (user.surname ? ' ' + user.surname : '') : 'Scholar' %>! 🚀</h2>
+            <p>Keep your study momentum going—track active groups, jump into upcoming sessions, and discover new teammates.</p>
         </div>
 
         <% if (typeof error !== 'undefined' && error) { %>
@@ -324,7 +331,7 @@
                 <div class="card">
                     <div class="section-header">
                         <h3>📅 Next Meeting</h3>
-                        <a href="/groups" class="view-all">View All →</a>
+                        <a href="/groups/meetings/all" class="view-all">View All →</a>
                     </div>
 
                     <% if (typeof upcomingMeetings === 'undefined' || !Array.isArray(upcomingMeetings) || upcomingMeetings.length === 0) { %>
@@ -345,7 +352,7 @@
                 <div class="card">
                     <div class="section-header">
                         <h3>🌐 Open Groups</h3>
-                        <a href="/groups" class="view-all">View All →</a>
+                        <a href="/groups/all" class="view-all">View All →</a>
                     </div>
 
                     <% if (typeof openGroups === 'undefined' || !Array.isArray(openGroups) || openGroups.length === 0) { %>
@@ -368,7 +375,7 @@
 
             <!-- Right Column -->
             <div>
-                <!-- AI Study Assistant Widget (Scaled Down) -->
+                <!-- AI Study Assistant Widget -->
                 <div class="card" style="border-color: var(--accent-green);">
                     <h3 style="color: var(--primary-color); font-size: 1rem; margin-bottom: 0.3rem;">✨ AI Study Assistant</h3>
                     <p style="color: var(--text-muted); font-size: 0.8rem; margin-bottom: 0.75rem;">Ask AI for study group suggestions, meeting ideas, or topics.</p>
@@ -384,7 +391,7 @@
                     </div>
                 </div>
 
-                <!-- Stats Widget Card (Smaller) -->
+                <!-- Stats Widget Card -->
                 <div class="card stats-row">
                     <div class="stat-item">
                         <div class="stat-num"><%= (typeof myGroups !== 'undefined') ? myGroups.length : 0 %></div>
@@ -398,13 +405,6 @@
                         <div class="stat-num">0</div>
                         <div class="stat-label">Achievements</div>
                     </div>
-                </div>
-
-                <!-- Promotional Banner Card -->
-                <div class="card" style="background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%); text-align: center; padding: 1.25rem;">
-                    <h4 style="color: var(--primary-color); font-size: 1rem; margin-bottom: 0.25rem;">Better together.</h4>
-                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">Find your perfect study community!</p>
-                    <a href="/groups" class="btn" style="background-color: var(--primary-color); width: 100%; justify-content: center; font-size: 0.85rem;">Explore Groups →</a>
                 </div>
             </div>
         </div>

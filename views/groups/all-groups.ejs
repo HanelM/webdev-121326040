@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Groups - Study Groups Platform</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <header class="top-nav">
+        <a href="/groups" class="nav-brand">🎓 StudyGroups</a>
+        <div class="nav-search">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="global-search" placeholder="Search" onkeyup="filterAllGroups()">
+        </div>
+        <% if (typeof user !== 'undefined' && user) { %>
+            <div class="user-info-area">
+                <span>👤 <strong><%= user.name %> <%= user.surname || '' %></strong></span>
+                <span>✉️ <%= user.email %></span>
+                <form action="/logout" method="POST" style="margin:0;">
+                    <button type="submit" class="logout-btn">Logout</button>
+                </form>
+            </div>
+        <% } %>
+    </header>
+
+    <main>
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.25rem; flex-wrap: wrap;">
+            <div>
+                <h2 style="color: var(--primary-color); margin-bottom: 0.2rem;">🌐 All Study Groups</h2>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">Your joined groups appear at the top, followed by new groups you can join.</p>
+            </div>
+            <div style="display: flex; gap: 0.5rem;">
+                <a href="/groups/new" class="btn">+ Create Group</a>
+                <a href="/groups" class="btn btn-outline">← Back to Dashboard</a>
+            </div>
+        </div>
+
+        <!-- Top: Joined Groups -->
+        <div class="card">
+            <div class="section-header">
+                <h3>✅ Joined Groups</h3>
+                <span class="badge-active"><%= (joinedGroups && joinedGroups.length) || 0 %> Joined</span>
+            </div>
+
+            <% if (!joinedGroups || joinedGroups.length === 0) { %>
+                <p style="color: var(--text-muted); font-size: 0.9rem; font-style: italic;">You haven't joined any groups yet.</p>
+            <% } else { %>
+                <% joinedGroups.forEach(group => { %>
+                    <div class="list-item group-filter-item">
+                        <div>
+                            <strong>📚 <a href="/groups/<%= group.id %>" style="color: var(--primary-color); text-decoration: none;"><%= group.name %></a></strong>
+                            <p style="font-size: 0.85rem; color: var(--text-muted);"><%= group.description %></p>
+                        </div>
+                        <div style="display: flex; gap: 0.5rem; align-items: center;">
+                            <span class="badge-active">Joined</span>
+                            <a href="/groups/<%= group.id %>" class="btn btn-outline" style="padding: 0.3rem 0.65rem; font-size: 0.78rem;">Open →</a>
+                        </div>
+                    </div>
+                <% }) %>
+            <% } %>
+        </div>
+
+        <!-- Bottom: New / Available Groups -->
+        <div class="card">
+            <div class="section-header">
+                <h3>✨ New Groups to Join</h3>
+            </div>
+
+            <% if (!newGroups || newGroups.length === 0) { %>
+                <p style="color: var(--text-muted); font-size: 0.9rem; font-style: italic;">No new groups available right now.</p>
+            <% } else { %>
+                <% newGroups.forEach(group => { %>
+                    <div class="list-item group-filter-item">
+                        <div>
+                            <strong>🌐 <%= group.name %></strong>
+                            <p style="font-size: 0.85rem; color: var(--text-muted);"><%= group.description %></p>
+                        </div>
+                        <form action="/groups/<%= group.id %>/join" method="POST" style="margin:0;">
+                            <button type="submit" class="btn" style="padding: 0.35rem 0.8rem; font-size: 0.8rem;">Join Group</button>
+                        </form>
+                    </div>
+                <% }) %>
+            <% } %>
+        </div>
+    </main>
+
+    <script>
+    function filterAllGroups() {
+        const query = document.getElementById('global-search').value.toLowerCase();
+        document.querySelectorAll('.group-filter-item').forEach(el => {
+            el.style.display = el.textContent.toLowerCase().includes(query) ? 'flex' : 'none';
+        });
+    }
+    </script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All My Meetings - Study Groups Platform</title>
+    <link rel="stylesheet" href="/style.css">
+    <style>
+        .page-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+            flex-wrap: wrap;
+        }
+        .local-search-box {
+            position: relative;
+            margin-bottom: 1rem;
+        }
+        .local-search-box span {
+            position: relative;
+            left: 1.5rem;
+            z-index: 2;
+            color: var(--text-muted);
+        }
+        .local-search-box input {
+            padding-left: 2.1rem;
+            margin-bottom: 0;
+        }
+    </style>
+</head>
+<body>
+    <header class="top-nav">
+        <a href="/groups" class="nav-brand">🎓 StudyGroups</a>
+        <div class="nav-search">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="global-search" placeholder="Search" onkeyup="filterMeetings()">
+        </div>
+        <% if (typeof user !== 'undefined' && user) { %>
+            <div class="user-info-area">
+                <span>👤 <strong><%= user.name %> <%= user.surname || '' %></strong></span>
+                <span>✉️ <%= user.email %></span>
+                <form action="/logout" method="POST" style="margin:0;">
+                    <button type="submit" class="logout-btn">Logout</button>
+                </form>
+            </div>
+        <% } %>
+    </header>
+
+    <main>
+        <div class="page-top">
+            <div>
+                <h2 style="color: var(--primary-color); margin-bottom: 0.2rem;">📅 All My Meetings</h2>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">Browse, search, and jump into every session across your groups.</p>
+            </div>
+            <div style="display: flex; gap: 0.5rem;">
+                <a href="/groups/meetings/new" class="btn">+ Schedule Meeting</a>
+                <a href="/groups" class="btn btn-outline">← Back to Dashboard</a>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="local-search-box">
+                <span>🔍</span>
+                <input type="text" id="meetings-search" placeholder="Search meetings by title, group, or location..." onkeyup="filterMeetings()">
+            </div>
+
+            <% if (typeof meetings === 'undefined' || !Array.isArray(meetings) || meetings.length === 0) { %>
+                <p style="color: var(--text-muted); font-style: italic; padding: 1rem 0;">No meetings found.</p>
+            <% } else { %>
+                <% meetings.forEach(meeting => { %>
+                    <div class="list-item meeting-item" style="border-left: 4px solid var(--accent-green); padding-left: 0.75rem;">
+                        <div>
+                            <strong>⏰ <%= meeting.title %></strong>
+                            <span style="font-size: 0.85rem; color: var(--text-muted);">(<%= meeting.group_name %>)</span>
+                            <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.2rem;">
+                                🕒 <%= new Date(meeting.start_time).toLocaleString() %> @ <%= meeting.location %>
+                            </p>
+                        </div>
+                        <a href="/groups/<%= meeting.group_id %>" class="btn" style="padding: 0.35rem 0.7rem; font-size: 0.8rem;">View Group →</a>
+                    </div>
+                <% }) %>
+            <% } %>
+        </div>
+    </main>
+
+    <script>
+    function filterMeetings() {
+        const q1 = (document.getElementById('meetings-search')?.value || '').toLowerCase();
+        const q2 = (document.getElementById('global-search')?.value || '').toLowerCase();
+        const query = q1 || q2;
+        document.querySelectorAll('.meeting-item').forEach(el => {
+            el.style.display = el.textContent.toLowerCase().includes(query) ? 'flex' : 'none';
+        });
+    }
+    </script>
+</body>
+</html>
